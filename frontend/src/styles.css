@@ -129,6 +129,23 @@ details summary { cursor: pointer; color: var(--primary); }
 .table th, .table td { text-align: left; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--line); }
 .table th { font-size: 0.85rem; color: var(--muted); font-weight: 600; background: var(--bg); }
 
+/* ---- Kimlik formları ---- */
+.row.between { justify-content: space-between; }
+.password-input { position: relative; }
+.password-input input { padding-right: 4.5rem; }
+.password-input button { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.85rem; }
+.checklist { list-style: none; padding: 0; margin: -0.4rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+.checklist li.ok { color: var(--good); }
+.otp { font-size: 1.6rem; letter-spacing: 0.6em; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace; padding: 0.6rem; }
+.steps { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: step; font-size: 0.9rem; color: var(--muted); }
+.steps li { counter-increment: step; display: flex; align-items: center; gap: 0.4rem; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
+.steps li.active { color: var(--ink); font-weight: 600; }
+.steps li.active::before { background: var(--primary); color: #fff; border-color: var(--primary); }
+.steps li.done::before { content: '✓'; background: var(--primary-soft); color: var(--primary); border-color: var(--primary-soft); }
+.legal section { margin-top: 1rem; }
+.narrow > .hint { margin-bottom: 1rem; }
+
 @media (max-width: 760px) {
   .detail, .form.two-col { grid-template-columns: 1fr; }
   .topbar { flex-wrap: wrap; gap: 0.75rem; }

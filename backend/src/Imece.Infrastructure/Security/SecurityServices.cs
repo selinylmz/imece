@@ -17,21 +17,23 @@ public sealed class JwtOptions
     public string Secret { get; set; } = default!;
     public string Issuer { get; set; } = "imece";
     public string Audience { get; set; } = "imece";
-    public int ExpiryMinutes { get; set; } = 480;
+    /// <summary>Access token kısa ömürlüdür; çalınsa bile en fazla bu kadar işe yarar. Oturum refresh token ile uzar.</summary>
+    public int ExpiryMinutes { get; set; } = 15;
 
     public SymmetricSecurityKey SigningKey => new(Encoding.UTF8.GetBytes(Secret));
 }
 
 internal sealed class TokenService(IOptions<JwtOptions> options) : ITokenService
 {
-    public string CreateToken(User user)
+    public AccessToken CreateAccessToken(User user)
     {
         var o = options.Value;
+        var expires = DateTime.UtcNow.AddMinutes(o.ExpiryMinutes);
         var descriptor = new SecurityTokenDescriptor
         {
             Issuer = o.Issuer,
             Audience = o.Audience,
-            Expires = DateTime.UtcNow.AddMinutes(o.ExpiryMinutes),
+            Expires = expires,
             SigningCredentials = new SigningCredentials(o.SigningKey, SecurityAlgorithms.HmacSha256),
             Claims = new Dictionary<string, object>
             {
@@ -40,7 +42,7 @@ internal sealed class TokenService(IOptions<JwtOptions> options) : ITokenService
                 ["name"] = user.DisplayName
             }
         };
-        return new JsonWebTokenHandler().CreateToken(descriptor);
+        return new AccessToken(new JsonWebTokenHandler().CreateToken(descriptor), expires);
     }
 }
 

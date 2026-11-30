@@ -1,5 +1,6 @@
 using Imece.Application.Abstractions;
 using Imece.Application.Features.Assignments;
+using Imece.Application.Features.Auth;
 using Imece.Infrastructure.Messaging;
 using Imece.Infrastructure.Persistence;
 using Imece.Infrastructure.Persistence.Outbox;
@@ -30,6 +31,7 @@ public static class DependencyInjection
         services.Configure<SecurityOptions>(config.GetSection(SecurityOptions.Section));
         services.Configure<RabbitMqOptions>(config.GetSection(RabbitMqOptions.Section));
         services.Configure<PaymentOptions>(config.GetSection(PaymentOptions.Section));
+        services.Configure<AuthOptions>(config.GetSection(AuthOptions.Section));
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();

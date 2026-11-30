@@ -29,6 +29,12 @@ public sealed class User : AggregateRoot
     public string? TaxNumber { get; private set; }
     public bool IsApproved { get; private set; }
 
+    // Oturum güvenliği
+    public int FailedLoginCount { get; private set; }
+    public DateTime? LockoutEndsAt { get; private set; }
+    public DateTime? LastLoginAt { get; private set; }
+    public DateTime? PasswordChangedAt { get; private set; }
+
     private User() { }
 
     public static User RegisterWorker(
@@ -77,6 +83,37 @@ public sealed class User : AggregateRoot
     };
 
     public void SetPasswordHash(string hash) => PasswordHash = hash;
+
+    // ---- Giriş denemeleri ve hesap kilitleme (kaba kuvvet saldırısına karşı) ----
+
+    public bool IsLockedOut(DateTime now) => LockoutEndsAt is not null && LockoutEndsAt > now;
+
+    /// <summary>Art arda belirli sayıda hatalı şifreden sonra hesap geçici olarak kilitlenir.</summary>
+    public void RecordFailedLogin(DateTime now, int maxAttempts, TimeSpan lockoutDuration)
+    {
+        FailedLoginCount++;
+        if (FailedLoginCount >= maxAttempts)
+        {
+            LockoutEndsAt = now.Add(lockoutDuration);
+            FailedLoginCount = 0;
+        }
+    }
+
+    public void RecordSuccessfulLogin(DateTime now)
+    {
+        FailedLoginCount = 0;
+        LockoutEndsAt = null;
+        LastLoginAt = now;
+    }
+
+    /// <summary>Şifre değişince kilit de kalkar; kullanıcı SMS ile kimliğini zaten kanıtlamıştır.</summary>
+    public void ChangePassword(string hash, DateTime now)
+    {
+        PasswordHash = hash;
+        PasswordChangedAt = now;
+        FailedLoginCount = 0;
+        LockoutEndsAt = null;
+    }
 
     public void ApproveFirm()
     {

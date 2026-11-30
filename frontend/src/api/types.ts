@@ -11,8 +11,20 @@ export interface User {
 }
 
 export interface AuthResponse {
-  token: string;
+  accessToken: string;
+  expiresAt: string;
   user: User;
+}
+
+export type VerificationPurpose = 'Registration' | 'PasswordReset';
+
+export interface SendCodeResponse {
+  verificationId: string;
+  maskedPhone: string;
+  expiresAt: string;
+  resendAfterSeconds: number;
+  /** Yalnızca geliştirme ortamında dolu gelir (SMS sağlayıcısı yok). */
+  devCode: string | null;
 }
 
 export type ListingStatus = 'Draft' | 'Published' | 'Full' | 'Completed' | 'Cancelled';

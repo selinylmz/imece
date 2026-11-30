@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 
         services.AddScoped<SettlementService>();
+        services.AddScoped<Features.Auth.SessionIssuer>();
         services.AddScoped<AssignmentReadModel>();
         return services;
     }

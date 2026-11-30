@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import { formatPhone, PasswordInput, PhoneInput } from '../components/auth/AuthInputs';
 import { ErrorBox, Field } from '../components/ui';
 
 const demoAccounts = [
@@ -12,12 +13,17 @@ const demoAccounts = [
 ];
 
 export default function LoginPage() {
-  const { signIn } = useAuth();
+  const { user, signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { expired?: boolean; passwordReset?: boolean; from?: string } | null;
+
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+
+  if (user) return <Navigate to="/" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -25,9 +31,10 @@ export default function LoginPage() {
     setError(null);
     try {
       signIn(await authApi.login(phone, password));
-      navigate('/');
+      navigate(state?.from ?? '/', { replace: true });
     } catch (err) {
       setError(err);
+      setPassword('');
     } finally {
       setBusy(false);
     }
@@ -36,13 +43,22 @@ export default function LoginPage() {
   return (
     <div className="narrow">
       <h1>Giriş yap</h1>
+      {state?.expired && <div className="hint">Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.</div>}
+      {state?.passwordReset && <div className="hint">Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.</div>}
+
       <form className="card form" onSubmit={submit}>
-        <Field label="Telefon" hint="5XXXXXXXXX">
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="numeric" required />
+        <Field label="Cep telefonu">
+          <PhoneInput value={phone} onChange={setPhone} autoFocus />
         </Field>
         <Field label="Şifre">
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
         </Field>
+        <div className="row between">
+          <span />
+          <Link to="/sifremi-unuttum" className="small">
+            Şifremi unuttum
+          </Link>
+        </div>
         <ErrorBox error={error} />
         <button disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
         <p className="muted">
@@ -56,9 +72,10 @@ export default function LoginPage() {
           {demoAccounts.map((d) => (
             <button
               key={d.phone}
+              type="button"
               className="secondary small"
               onClick={() => {
-                setPhone(d.phone);
+                setPhone(formatPhone(d.phone));
                 setPassword(d.password);
               }}
             >

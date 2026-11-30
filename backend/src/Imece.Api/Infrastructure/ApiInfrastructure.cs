@@ -24,6 +24,16 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
         : throw new ForbiddenException("Oturum bulunamadı.");
 }
 
+/// <summary>
+/// İstemcinin gerçek IP'si. nginx arkasında RemoteIpAddress, UseForwardedHeaders sayesinde
+/// X-Forwarded-For başlığından gelir; aksi halde herkes nginx'in IP'siyle görünürdü.
+/// </summary>
+internal sealed class HttpRequestInfo(IHttpContextAccessor accessor) : IRequestInfo
+{
+    public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+    public string? UserAgent => accessor.HttpContext?.Request.Headers.UserAgent.ToString();
+}
+
 /// <summary>Uygulama ve domain hatalarını RFC 7807 ProblemDetails yanıtına çevirir.</summary>
 internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails, ILogger<GlobalExceptionHandler> logger)
     : IExceptionHandler
@@ -40,6 +50,9 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             ValidationException => (StatusCodes.Status400BadRequest, "Doğrulama hatası", "validation"),
             DomainException d => (StatusCodes.Status422UnprocessableEntity, d.Message, d.Code),
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message, "not_found"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, exception.Message, "unauthorized"),
+            AccountLockedException => (StatusCodes.Status423Locked, exception.Message, "locked"),
+            TooManyRequestsException => (StatusCodes.Status429TooManyRequests, exception.Message, "too_many_requests"),
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message, "forbidden"),
             ConflictException => (StatusCodes.Status409Conflict, exception.Message, "conflict"),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict,

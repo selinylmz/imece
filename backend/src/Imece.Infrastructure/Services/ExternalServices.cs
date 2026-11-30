@@ -50,6 +50,13 @@ internal sealed class LoggingSmsSender(ILogger<LoggingSmsSender> logger) : ISmsS
         logger.LogInformation("[SMS] Kullanıcı={UserId}: {Message}", userId, message);
         return Task.CompletedTask;
     }
+
+    // Not: Gerçek adaptör doğrulama kodlarını asla loglamaz. Bu sınıf yalnızca geliştirme ortamı içindir.
+    public Task SendToPhoneAsync(string phoneNumber, string message, CancellationToken ct)
+    {
+        logger.LogInformation("[SMS] {Phone}: {Message}", Imece.Domain.Users.PhoneNumber.Mask(phoneNumber), message);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>Kabul süresi dolan partileri dakikada bir otomatik kabul eder (FR-12).</summary>

@@ -1,28 +1,55 @@
 import { http } from './client';
-import type { Assignment, AuthResponse, Contract, Listing, PendingFirm, User } from './types';
+import type {
+  Assignment,
+  AuthResponse,
+  Contract,
+  Listing,
+  PendingFirm,
+  SendCodeResponse,
+  User,
+  VerificationPurpose,
+} from './types';
 
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
+interface Consents {
+  acceptTerms: boolean;
+  acceptKvkk: boolean;
+}
+
 export const authApi = {
+  sendCode: (phoneNumber: string, purpose: VerificationPurpose) =>
+    data<SendCodeResponse>(http.post('/auth/phone/send-code', { phoneNumber, purpose })),
+  verifyCode: (verificationId: string, code: string) =>
+    http.post('/auth/phone/verify', { verificationId, code }),
+  registerWorker: (
+    body: {
+      verificationId: string;
+      phoneNumber: string;
+      password: string;
+      fullName: string;
+      nationalId: string;
+      birthDate: string;
+      city: string;
+      iban: string;
+    } & Consents,
+  ) => data<AuthResponse>(http.post('/auth/register/worker', body)),
+  registerFirm: (
+    body: {
+      verificationId: string;
+      phoneNumber: string;
+      password: string;
+      fullName: string;
+      companyName: string;
+      taxNumber: string;
+      city: string;
+    } & Consents,
+  ) => data<AuthResponse>(http.post('/auth/register/firm', body)),
   login: (phoneNumber: string, password: string) =>
     data<AuthResponse>(http.post('/auth/login', { phoneNumber, password })),
-  registerWorker: (body: {
-    phoneNumber: string;
-    password: string;
-    fullName: string;
-    nationalId: string;
-    birthDate: string;
-    city: string;
-    iban: string;
-  }) => data<AuthResponse>(http.post('/auth/register/worker', body)),
-  registerFirm: (body: {
-    phoneNumber: string;
-    password: string;
-    fullName: string;
-    companyName: string;
-    taxNumber: string;
-    city: string;
-  }) => data<AuthResponse>(http.post('/auth/register/firm', body)),
+  logout: () => http.post('/auth/logout'),
+  resetPassword: (verificationId: string, phoneNumber: string, newPassword: string) =>
+    http.post('/auth/password/reset', { verificationId, phoneNumber, newPassword }),
   me: () => data<User>(http.get('/auth/me')),
 };
 

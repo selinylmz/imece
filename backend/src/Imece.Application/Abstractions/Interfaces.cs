@@ -14,8 +14,18 @@ public interface IAppDbContext
     DbSet<Assignment> Assignments { get; }
     DbSet<Payment> Payments { get; }
     DbSet<Rating> Ratings { get; }
+    DbSet<PhoneVerification> PhoneVerifications { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<UserConsent> UserConsents { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>İsteğin geldiği IP ve cihaz bilgisi (kanıt kayıtları ve oturum takibi için).</summary>
+public interface IRequestInfo
+{
+    string? IpAddress { get; }
+    string? UserAgent { get; }
 }
 
 public interface ICurrentUser
@@ -37,9 +47,12 @@ public interface IPasswordHasher
     bool Verify(string hash, string password);
 }
 
+public sealed record AccessToken(string Token, DateTime ExpiresAt);
+
 public interface ITokenService
 {
-    string CreateToken(User user);
+    /// <summary>Kısa ömürlü JWT. Hem .NET API hem Java sözleşme servisi bunu doğrular.</summary>
+    AccessToken CreateAccessToken(User user);
 }
 
 public interface ISensitiveDataProtector
@@ -59,7 +72,11 @@ public interface IPaymentGateway
 
 public interface ISmsSender
 {
+    /// <summary>Kayıtlı kullanıcıya bildirim.</summary>
     Task SendAsync(Guid userId, string message, CancellationToken ct);
+
+    /// <summary>Henüz kullanıcı olmayan bir numaraya (doğrulama kodu).</summary>
+    Task SendToPhoneAsync(string phoneNumber, string message, CancellationToken ct);
 }
 
 /// <summary>

@@ -24,8 +24,8 @@ export default function Layout() {
               <span className="muted">{user.displayName}</span>
               <button
                 className="link"
-                onClick={() => {
-                  signOut();
+                onClick={async () => {
+                  await signOut();
                   navigate('/giris');
                 }}
               >

@@ -1,5 +1,8 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Imece.Api.Controllers;
 using Imece.Api.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Imece.Application;
 using Imece.Application.Abstractions;
 using Imece.Infrastructure;
@@ -18,6 +21,36 @@ builder.Services
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<IRequestInfo, HttpRequestInfo>();
+
+// nginx arkasındayız: gerçek istemci IP'si ve protokol (http/https) X-Forwarded-* başlıklarından okunur.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear(); // proxy, Docker ağı içinde; üretimde buraya proxy'nin adresi yazılmalı
+    o.KnownProxies.Clear();
+});
+
+// IP başına hız sınırı: kimlik uç noktalarına dakikada en fazla 60 istek. Asıl koruma hesap/numara başınadır
+// (5 hatalı girişte kilit, saatte 5 SMS); bu katman tek IP'den gelen toplu saldırıyı keser. Çok düşük tutulursa
+// aynı ofis / mobil operatör IP'sini paylaşan gerçek kullanıcılar etkilenir.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(RateLimitPolicies.Auth, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    o.OnRejected = async (ctx, ct) =>
+    {
+        ctx.HttpContext.Response.ContentType = "application/problem+json";
+        await ctx.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            status = 429,
+            title = "Çok fazla istek gönderdiniz. Lütfen bir dakika sonra tekrar deneyin.",
+            code = "rate_limited"
+        }, ct);
+    };
+});
 
 var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>()!;
 builder.Services
@@ -58,8 +91,10 @@ await using (var scope = app.Services.CreateAsyncScope())
         await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

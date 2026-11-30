@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { Role } from './api/types';
 import { useAuth } from './auth/AuthContext';
@@ -12,11 +12,15 @@ import FirmListingsPage from './pages/FirmListingsPage';
 import CreateListingPage from './pages/CreateListingPage';
 import ManageListingPage from './pages/ManageListingPage';
 import AdminPage from './pages/AdminPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import LegalPage from './pages/LegalPage';
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <p className="muted">Yükleniyor…</p>;
-  if (!user) return <Navigate to="/giris" replace />;
+  // Girişten sonra kullanıcı gitmek istediği sayfaya geri döner.
+  if (!user) return <Navigate to="/giris" replace state={{ from: location.pathname }} />;
   if (user.role !== role) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
@@ -36,6 +40,9 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="giris" element={<LoginPage />} />
         <Route path="kayit" element={<RegisterPage />} />
+        <Route path="sifremi-unuttum" element={<ForgotPasswordPage />} />
+        <Route path="kvkk" element={<LegalPage doc="kvkk" />} />
+        <Route path="kullanim-sozlesmesi" element={<LegalPage doc="terms" />} />
         <Route path="ilanlar" element={<ListingsPage />} />
         <Route path="ilanlar/:id" element={<ListingDetailPage />} />
         <Route path="islerim" element={<RequireRole role="Worker"><WorkerAssignmentsPage /></RequireRole>} />
