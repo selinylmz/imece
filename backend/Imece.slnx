@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Imece.Domain/Imece.Domain.csproj" />
+    <Project Path="src/Imece.Application/Imece.Application.csproj" />
+    <Project Path="src/Imece.Infrastructure/Imece.Infrastructure.csproj" />
+    <Project Path="src/Imece.Api/Imece.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Imece.Domain.Tests/Imece.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
