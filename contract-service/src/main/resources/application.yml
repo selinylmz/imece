@@ -1,0 +1,53 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: contract-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/imece
+    username: imece
+    password: imece_dev_pw
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: contract
+  flyway:
+    schemas: contract
+    default-schema: contract
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        default-requeue-rejected: false # zehirli mesaj sonsuz döngüye girmesin
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+
+imece:
+  jwt:
+    secret: imece-dev-only-secret-change-me-0123456789abcdef
+    issuer: imece
+  messaging:
+    exchange: imece.events
+    quantity-assigned-queue: contract-service.quantity-assigned
+  otp:
+    ttl-seconds: 300
+    max-attempts: 5
+    # Yalnızca geliştirme: SMS sağlayıcısı olmadığı için OTP kodu API yanıtında döner
+    expose-in-response: false
+  cors:
+    origins: http://localhost:5173,http://localhost:3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
