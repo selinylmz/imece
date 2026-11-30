@@ -1,0 +1,73 @@
+name: imece
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: imece
+      POSTGRES_PASSWORD: imece_dev_pw
+      POSTGRES_DB: imece
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U imece -d imece"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672" # yönetim paneli: guest / guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=imece;Username=imece;Password=imece_dev_pw;GSS Encryption Mode=Disable
+      RabbitMq__Host: rabbitmq
+      Jwt__Secret: ${JWT_SECRET:-imece-dev-only-secret-change-me-0123456789abcdef}
+    ports:
+      - "5080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  contract-service:
+    build: ./contract-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/imece
+      SPRING_DATASOURCE_USERNAME: imece
+      SPRING_DATASOURCE_PASSWORD: imece_dev_pw
+      SPRING_RABBITMQ_HOST: rabbitmq
+      IMECE_JWT_SECRET: ${JWT_SECRET:-imece-dev-only-secret-change-me-0123456789abcdef}
+      IMECE_OTP_EXPOSE_IN_RESPONSE: "true"
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+      - contract-service
+
+volumes:
+  pgdata:

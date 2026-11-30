@@ -1,0 +1,4 @@
+{
+  "dotnet.defaultSolution": "backend/Imece.slnx",
+  "java.configuration.updateBuildConfiguration": "automatic"
+}
