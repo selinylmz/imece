@@ -1,0 +1,94 @@
+/* Landing sayfası tam genişlikte; bölümler kendi .wrap kutusunu kullanır. */
+.landing { --accent: #c8693f; --accent-soft: #f8e9e1; overflow-x: clip; }
+.landing .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+.landing section { padding: 4.5rem 0; }
+.landing h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background:
+    radial-gradient(900px 400px at 85% 10%, var(--accent-soft), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, var(--primary-soft), transparent 60%),
+    var(--bg);
+  padding-top: 4rem !important;
+}
+.hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
+.eyebrow { display: inline-block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: #fff; border: 1px solid var(--accent-soft); padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 1.25rem; }
+.hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.035em; margin-bottom: 1.25rem; }
+.hero h1 em { font-style: normal; color: var(--primary); }
+.lead { font-size: 1.15rem; color: #3d4248; max-width: 34rem; margin-bottom: 1.75rem; }
+.cta-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.cta-row.center { justify-content: center; }
+.button.big { padding: 0.85rem 1.5rem; font-size: 1.05rem; font-weight: 600; border-radius: 12px; }
+.button.light { background: #fff; color: var(--primary); border-color: #fff; }
+.button.outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+
+/* Hero görseli: uygulamanın kendi kartlarından oluşan küçük bir sahne */
+.hero-visual { position: relative; height: 340px; }
+.mock { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 48px -20px rgba(31, 35, 40, 0.25); }
+.listing-mock { top: 20px; left: 8%; right: 8%; padding: 1.4rem; display: flex; flex-direction: column; gap: 0.45rem; transform: rotate(-1.5deg); }
+.listing-mock strong { font-size: 1.15rem; }
+.mock-price { font-weight: 700; font-size: 1.25rem; margin: 0.25rem 0; }
+.chip-mock { padding: 0.75rem 1rem; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.6rem; max-width: 85%; }
+.chip-mock.pay { bottom: 52px; left: 0; transform: rotate(1.5deg); }
+.chip-mock.sign { bottom: 0; right: 0; transform: rotate(-1deg); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.good { background: var(--good); box-shadow: 0 0 0 4px #e6f4ea; }
+.dot.info { background: var(--info); box-shadow: 0 0 0 4px #e7f0fb; }
+
+/* ---------- Vaatler ---------- */
+.promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+.promises h3 { margin: 0.75rem 0 0.4rem; font-size: 1.1rem; }
+.promises p { color: var(--muted); margin: 0; }
+.promise-icon { font-size: 1.6rem; display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 12px; background: var(--primary-soft); }
+
+/* ---------- Bantlar ---------- */
+.band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.switch { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin: 1rem 0 2rem; }
+.switch button { background: transparent; border: none; color: var(--muted); border-radius: 999px; padding: 0.5rem 1.25rem; font-weight: 600; }
+.switch button[aria-selected='true'] { background: var(--primary); color: #fff; }
+.step-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+.step-cards li { background: var(--bg); border-radius: 14px; padding: 1.4rem; position: relative; }
+.step-cards h3 { font-size: 1.05rem; margin: 0.9rem 0 0.4rem; }
+.step-cards p { color: var(--muted); margin: 0; font-size: 0.95rem; }
+.step-no { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
+
+/* ---------- İlanlar ---------- */
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.categories { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+.category { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; }
+.category:hover { border-color: var(--primary); }
+
+/* ---------- Karşılaştırma ---------- */
+.compare { margin-top: 1.75rem; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.compare-row { display: grid; grid-template-columns: 1fr 1.4fr 1.8fr; gap: 1rem; padding: 0.95rem 1.25rem; border-top: 1px solid var(--line); align-items: center; }
+.compare-row.head { border-top: none; background: var(--bg); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.compare-row.head span:last-child { color: var(--primary); }
+.compare .before { color: var(--muted); }
+.compare .after { color: var(--primary); font-weight: 500; }
+
+/* ---------- SSS ---------- */
+.faq { max-width: 760px !important; }
+.faq h2 { margin-bottom: 1.25rem; }
+.faq details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.faq summary { font-weight: 600; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.faq summary::after { content: '+'; color: var(--primary); font-size: 1.3rem; line-height: 1; }
+.faq details[open] summary::after { content: '−'; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq details p { color: #3d4248; margin: 0.6rem 0 0; }
+
+/* ---------- Son çağrı ---------- */
+.final-cta { background: linear-gradient(135deg, var(--primary), #1f4037); color: #fff; text-align: center; }
+.final-cta h2 { color: #fff; max-width: 40rem; margin: 0 auto 1.75rem; }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-visual { height: 300px; max-width: 440px; width: 100%; margin: 0 auto; }
+  .promises, .step-cards { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .landing section { padding: 3rem 0; }
+  .promises, .step-cards { grid-template-columns: 1fr; }
+  .compare-row { grid-template-columns: 1fr; gap: 0.25rem; }
+  .compare-row.head { display: none; }
+}

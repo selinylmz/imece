@@ -14,6 +14,7 @@ import ManageListingPage from './pages/ManageListingPage';
 import AdminPage from './pages/AdminPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LegalPage from './pages/LegalPage';
+import LandingPage from './pages/LandingPage';
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -25,11 +26,13 @@ function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Ziyaretçiye tanıtım sayfası, giriş yapmış kullanıcıya kendi çalışma ekranı. */
 function Home() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (user?.role === 'Firm') return <Navigate to="/firma/ilanlar" replace />;
-  if (user?.role === 'Admin') return <Navigate to="/yonetim" replace />;
+  if (!user) return <LandingPage />;
+  if (user.role === 'Firm') return <Navigate to="/firma/ilanlar" replace />;
+  if (user.role === 'Admin') return <Navigate to="/yonetim" replace />;
   return <Navigate to="/ilanlar" replace />;
 }
 

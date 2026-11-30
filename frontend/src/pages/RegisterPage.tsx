@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { isStrongPassword, PasswordChecklist, PasswordInput } from '../components/auth/AuthInputs';
@@ -17,7 +17,9 @@ type Kind = 'worker' | 'firm';
 export default function RegisterPage() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
-  const [kind, setKind] = useState<Kind>('worker');
+  // Landing'deki "İş vermek istiyorum" butonu /kayit?tur=firma ile gelir.
+  const [params] = useSearchParams();
+  const [kind, setKind] = useState<Kind>(params.get('tur') === 'firma' ? 'firm' : 'worker');
   const [verified, setVerified] = useState<VerifiedPhone | null>(null);
 
   if (user) return <Navigate to="/" replace />;
