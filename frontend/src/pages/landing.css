@@ -54,6 +54,10 @@
 .step-no { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: #2b2420; font-weight: 700; }
 
 /* ---------- İlanlar ---------- */
+/* Sayfanın en üstünde: ziyaretçi ilk olarak gerçek işleri görür. */
+.landing .listings-top { padding: 2rem 1.5rem 2.75rem; }
+.landing .listings-top h2 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
+.landing .listings-top .categories { margin-bottom: 1.25rem; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
 .categories { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
 .category { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; }

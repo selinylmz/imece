@@ -65,6 +65,43 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
+      {/* ---------- Açık ilanlar (gerçek veri) ---------- */}
+      <section className="wrap listings-top">
+        <div className="section-head">
+          <div>
+            <h2>{preLaunch ? 'Evde iş imkanı: örnek ilanlar' : 'Evde iş imkanı: şu an açık işler'}</h2>
+            <p className="muted">{preLaunch ? 'Açılışta platformda bunlara benzer işler olacak.' : 'Platformdaki gerçek ilanlar.'}</p>
+          </div>
+          <Link to="/ilanlar">Tüm ilanları gör →</Link>
+        </div>
+        <div className="categories">
+          {categories.map((c) => (
+            <Link key={c.name} to="/ilanlar" className="category">
+              <span>{c.icon}</span>
+              {c.name}
+            </Link>
+          ))}
+        </div>
+        <div className="grid">
+          {listings.data?.slice(0, 3).map((l) => (
+            <Link key={l.id} to={`/ilanlar/${l.id}`} className="card listing">
+              <span className="tag">{l.category}</span>
+              {preLaunch && <span className="tag sample">Örnek ilan</span>}
+              <h3>{l.title}</h3>
+              <p className="muted small">{preLaunch ? 'Örnek firma' : l.firmName}</p>
+              <div className="price">{formatMoney(l.unitPrice)} / adet</div>
+              <div className="progress">
+                <span style={{ width: `${(l.assignedQuantity / l.totalQuantity) * 100}%` }} />
+              </div>
+              <p className="muted small">
+                {l.remainingQuantity} adet açık · Teslim {formatDate(l.deadline)}
+              </p>
+            </Link>
+          ))}
+          {listings.data?.length === 0 && <p className="muted">Şu an açık ilan yok. Yakında yeni işler eklenecek.</p>}
+        </div>
+      </section>
+
       {/* ---------- Hero ---------- */}
       <section className="hero">
         <div className="wrap hero-grid">
@@ -151,43 +188,6 @@ export default function LandingPage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* ---------- Açık ilanlar (gerçek veri) ---------- */}
-      <section className="wrap">
-        <div className="section-head">
-          <div>
-            <h2>{preLaunch ? 'Evde iş imkanı: örnek ilanlar' : 'Evde iş imkanı: şu an açık işler'}</h2>
-            <p className="muted">{preLaunch ? 'Açılışta platformda bunlara benzer işler olacak.' : 'Platformdaki gerçek ilanlar.'}</p>
-          </div>
-          <Link to="/ilanlar">Tüm ilanları gör →</Link>
-        </div>
-        <div className="categories">
-          {categories.map((c) => (
-            <Link key={c.name} to="/ilanlar" className="category">
-              <span>{c.icon}</span>
-              {c.name}
-            </Link>
-          ))}
-        </div>
-        <div className="grid">
-          {listings.data?.slice(0, 3).map((l) => (
-            <Link key={l.id} to={`/ilanlar/${l.id}`} className="card listing">
-              <span className="tag">{l.category}</span>
-              {preLaunch && <span className="tag sample">Örnek ilan</span>}
-              <h3>{l.title}</h3>
-              <p className="muted small">{preLaunch ? 'Örnek firma' : l.firmName}</p>
-              <div className="price">{formatMoney(l.unitPrice)} / adet</div>
-              <div className="progress">
-                <span style={{ width: `${(l.assignedQuantity / l.totalQuantity) * 100}%` }} />
-              </div>
-              <p className="muted small">
-                {l.remainingQuantity} adet açık · Teslim {formatDate(l.deadline)}
-              </p>
-            </Link>
-          ))}
-          {listings.data?.length === 0 && <p className="muted">Şu an açık ilan yok. Yakında yeni işler eklenecek.</p>}
         </div>
       </section>
 
