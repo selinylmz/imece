@@ -31,11 +31,11 @@ public sealed class ResetPasswordHandler(IAppDbContext db, IPasswordHasher hashe
         var phone = PhoneNumber.Normalize(cmd.PhoneNumber)!;
 
         var verification = await db.PhoneVerifications.FindAsync([cmd.VerificationId], ct)
-                           ?? throw new ConflictException("Doğrulama bulunamadı. Lütfen yeniden kod isteyin.");
+                           ?? throw new ConflictException("Doğrulama bulunamadı. Lütfen yeniden kod isteyin.", "verification.not_found");
         verification.Consume(phone, VerificationPurpose.PasswordReset, now);
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.PhoneNumber == phone, ct)
-                   ?? throw new ConflictException("Doğrulama bulunamadı. Lütfen yeniden kod isteyin.");
+                   ?? throw new ConflictException("Doğrulama bulunamadı. Lütfen yeniden kod isteyin.", "verification.not_found");
 
         user.ChangePassword(hasher.Hash(cmd.NewPassword), now);
 

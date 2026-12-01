@@ -22,7 +22,174 @@
   },
   "errors": {
     "network": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.",
-    "unexpected": "Beklenmeyen bir hata oluştu."
+    "unexpected": "Beklenmeyen bir hata oluştu.",
+    "codes": {
+      "not_found": "Aradığınız kayıt bulunamadı.",
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "unauthorized": "Oturumunuz doğrulanamadı. Lütfen tekrar giriş yapın.",
+      "conflict": "İşlem mevcut durumla çakışıyor.",
+      "too_many_requests": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.",
+      "rate_limited": "Çok fazla istek gönderdiniz. Lütfen bir dakika sonra tekrar deneyin.",
+      "concurrency": "Kayıt siz işlem yaparken değişti. Lütfen sayfayı yenileyip tekrar deneyin.",
+      "internal": "Beklenmeyen bir hata oluştu.",
+      "session": {
+        "not_found": "Oturum bulunamadı. Lütfen giriş yapın.",
+        "revoked": "Oturumunuz sonlandı. Lütfen tekrar giriş yapın.",
+        "expired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın."
+      },
+      "auth": {
+        "invalid_credentials": "Telefon numarası veya şifre hatalı.",
+        "locked": "Çok fazla hatalı deneme yapıldı. Hesabınız {{minutes}} dakika kilitli. Şifrenizi unuttuysanız sıfırlayabilirsiniz.",
+        "locked_short": "Hesabınız geçici olarak kilitli.",
+        "phone_registered": "Bu numara ile kayıtlı bir hesap var. Giriş yapın veya şifrenizi sıfırlayın.",
+        "national_id_registered": "Bu T.C. kimlik numarası ile kayıtlı bir hesap var."
+      },
+      "verification": {
+        "not_found": "Doğrulama bulunamadı. Lütfen yeniden kod isteyin.",
+        "hourly_limit": "Bu numaraya çok fazla kod gönderildi. Lütfen bir saat sonra tekrar deneyin.",
+        "resend_wait": "Yeni kod istemek için {{seconds}} saniye bekleyin.",
+        "used": "Bu kod zaten kullanıldı. Yeni kod isteyin.",
+        "expired": "Kodun süresi doldu. Yeni kod isteyin.",
+        "locked": "Çok fazla hatalı deneme yapıldı. Yeni kod isteyin.",
+        "invalid_code": "Kod hatalı. {{left}} deneme hakkınız kaldı.",
+        "invalid_code_last": "Kod hatalı. Yeni kod isteyin.",
+        "mismatch": "Telefon doğrulaması bu işlem için geçerli değil.",
+        "not_verified": "Önce telefon numaranızı doğrulayın."
+      },
+      "prelaunch": {
+        "registration_closed": "Platform açılış hazırlığında; üyelik henüz açık değil. Ön kayıt yaparak sıraya girebilirsiniz.",
+        "apply_closed": "Platform açılış hazırlığında; ilanlara başvuru henüz açık değil. Ön kayıt yaparak sıraya girebilirsiniz."
+      },
+      "firm": {
+        "not_approved": "Firma hesabınız henüz yönetici tarafından onaylanmadı."
+      },
+      "user": {
+        "underage": "Platforma yalnızca {{age}} yaşından büyükler kayıt olabilir.",
+        "invalid_tax_number": "Vergi numarası 10 haneli olmalıdır.",
+        "not_firm": "Yalnızca firmalar onaylanabilir."
+      },
+      "listing": {
+        "invalid_quantity": "Toplam adet sıfırdan büyük olmalı.",
+        "invalid_price": "Birim fiyat sıfırdan büyük olmalı.",
+        "invalid_range": "Kişi başı adet aralığı geçersiz (en az ≤ en fazla ≤ toplam).",
+        "invalid_deadline": "Teslim tarihi ileri bir tarih olmalı.",
+        "invalid_acceptance_days": "Kabul süresi 1 ile 14 gün arasında olmalı.",
+        "invalid_state": "İlan bu işlem için uygun durumda değil.",
+        "has_assignments": "Adet ataması yapılmış bir ilan iptal edilemez.",
+        "not_open": "İlan başvuruya açık değil.",
+        "quantity_out_of_range": "Taahhüt edilen adet {{min}} ile {{max}} arasında olmalı.",
+        "insufficient_quantity": "İlanda yalnızca {{remaining}} adet kaldı.",
+        "invalid_release": "Geçersiz iade adedi."
+      },
+      "assignment": {
+        "already_applied": "Bu ilana zaten başvurdunuz.",
+        "demo_required": "Demo için kargo kodu veya fotoğraf bağlantısı gerekli.",
+        "demo_missing": "İşçi henüz demo göndermedi.",
+        "listing_mismatch": "İlan eşleşmiyor.",
+        "window_open": "Kabul süresi henüz dolmadı.",
+        "invalid_accepted_quantity": "Kabul edilen adet 0 ile {{max}} arasında olmalı.",
+        "reason_required": "Kısmi kabul, red veya uyuşmazlıkta gerekçe zorunludur.",
+        "invalid_transition": "Bu işlem şu anki durumda yapılamaz ($t(status.assignment.{{from}}) → $t(status.assignment.{{to}})).",
+        "invalid_state": "Bu işlem için durum \"$t(status.assignment.{{expected}})\" olmalı (şu an \"$t(status.assignment.{{current}})\").",
+        "forbidden": "Bu atama üzerinde yetkiniz yok."
+      },
+      "payment": {
+        "contract_not_signed": "Ödeme, sözleşme iki tarafça imzalandıktan sonra yapılabilir.",
+        "not_found": "Bu atamaya ait ödeme bulunamadı.",
+        "invalid_amount": "Ödeme tutarı geçersiz.",
+        "invalid_rate": "Komisyon oranı geçersiz.",
+        "already_settled": "Ödeme zaten sonuçlandırılmış.",
+        "invalid_quantity": "Geçersiz kabul adedi."
+      },
+      "rating": {
+        "not_paid": "Yalnızca tamamlanmış işler puanlanabilir.",
+        "already_rated": "Bu işi zaten puanladınız.",
+        "invalid_score": "Puan 1 ile 5 arasında olmalı.",
+        "self": "Kişi kendini puanlayamaz."
+      },
+      "waitlist": {
+        "no_category": "En az bir iş türü seçin.",
+        "invalid_hours": "Haftalık saat 1 ile 80 arasında olmalı."
+      },
+      "lead": {
+        "invalid_quantity": "Adet sıfırdan büyük olmalı.",
+        "invalid_price": "Birim fiyat sıfırdan büyük olmalı."
+      },
+      "otp": {
+        "used": "Bu kod zaten kullanıldı. Yeni kod isteyin.",
+        "expired": "Kodun süresi doldu. Yeni kod isteyin.",
+        "locked": "Çok fazla hatalı deneme. Yeni kod isteyin.",
+        "invalid": "Doğrulama kodu hatalı.",
+        "missing": "Önce doğrulama kodu isteyin."
+      },
+      "contract": {
+        "already_signed": "Bu sözleşmeyi zaten imzaladınız.",
+        "already_completed": "Sözleşme zaten iki tarafça imzalanmış.",
+        "not_ready": "Sözleşme henüz hazırlanmadı.",
+        "not_found": "Sözleşme bulunamadı.",
+        "not_party": "Bu sözleşmenin tarafı değilsiniz."
+      },
+      "validation": {
+        "phone": "Geçerli bir cep telefonu numarası girin (örn. 0532 123 45 67).",
+        "password_required": "Şifre boş olamaz.",
+        "password_min": "Şifre en az 8 karakter olmalı.",
+        "password_max": "Şifre en fazla 128 karakter olabilir.",
+        "password_letter": "Şifre en az bir harf içermeli.",
+        "password_digit": "Şifre en az bir rakam içermeli.",
+        "full_name_required": "Ad soyad boş olamaz.",
+        "contact_name_required": "Yetkili adı boş olamaz.",
+        "company_name_required": "Firma adı boş olamaz.",
+        "national_id": "Geçersiz T.C. kimlik numarası.",
+        "iban": "IBAN TR ile başlamalı ve 26 karakter olmalı.",
+        "tax_number": "Vergi numarası 10 haneli olmalı.",
+        "accept_terms": "Kullanım sözleşmesini onaylamanız gerekiyor.",
+        "accept_kvkk": "KVKK aydınlatma metnini onaylamanız gerekiyor.",
+        "city_required": "Şehir girin.",
+        "category_required": "En az bir iş türü seçin.",
+        "category_invalid": "Geçersiz iş türü.",
+        "weekly_hours": "Haftalık saat 1 ile 80 arasında olmalı.",
+        "description_required": "Ürünü kısaca anlatın.",
+        "quantity": "Adet geçerli değil.",
+        "code_format": "Kod 6 haneli olmalı."
+      }
+    },
+    "validation": {
+      "NotEmptyValidator": "{{field}} boş olamaz.",
+      "NotNullValidator": "{{field}} boş olamaz.",
+      "MaximumLengthValidator": "{{field}} en fazla {{MaxLength}} karakter olabilir.",
+      "MinimumLengthValidator": "{{field}} en az {{MinLength}} karakter olmalı.",
+      "LengthValidator": "{{field}} {{MinLength}}–{{MaxLength}} karakter olmalı.",
+      "GreaterThanValidator": "{{field}} {{ComparisonValue}} değerinden büyük olmalı.",
+      "GreaterThanOrEqualValidator": "{{field}} en az {{ComparisonValue}} olmalı.",
+      "LessThanOrEqualValidator": "{{field}} en fazla {{ComparisonValue}} olabilir.",
+      "InclusiveBetweenValidator": "{{field}} {{From}} ile {{To}} arasında olmalı.",
+      "EnumValidator": "{{field}} için geçersiz bir seçim yapıldı.",
+      "RegularExpressionValidator": "{{field}} geçerli biçimde değil."
+    },
+    "fields": {
+      "Title": "Başlık",
+      "Description": "Açıklama",
+      "Category": "Kategori",
+      "QualityCriteria": "Kalite kriteri",
+      "TotalQuantity": "Toplam adet",
+      "UnitPrice": "Birim fiyat",
+      "Quantity": "Adet",
+      "Note": "Not",
+      "Score": "Puan",
+      "Comment": "Yorum",
+      "FullName": "Ad soyad",
+      "City": "Şehir",
+      "ShippingPayer": "Kargo ödeyen",
+      "TrackingCode": "Kargo kodu",
+      "ProductDescription": "Ürün tanımı",
+      "Notes": "Notlar",
+      "Purpose": "Doğrulama amacı",
+      "PhoneNumber": "Telefon",
+      "CompanyName": "Firma adı",
+      "ContactName": "Yetkili adı",
+      "Password": "Şifre",
+      "NewPassword": "Yeni şifre"
+    }
   },
   "category": {
     "all": "Tüm kategoriler",
@@ -131,16 +298,40 @@
       "tab_worker": "Üreticiysen",
       "tab_firm": "Firmaysan",
       "worker": [
-        { "title": "Ücretsiz kayıt ol", "body": "Telefonunu doğrula, IBAN’ını ekle. Kayıt ve kullanım tamamen ücretsiz." },
-        { "title": "Sana uygun işi seç", "body": "Örgü, paketleme, nikah şekeri… Kaç adet yapabileceğini sen belirlersin." },
-        { "title": "Demo gönder, sözleşmeyi imzala", "body": "Firma demonu onaylayınca adet atanır. Sözleşmeyi SMS koduyla telefondan imzalarsın." },
-        { "title": "Üret, kargola, ödemeni al", "body": "Ödemen sen başlamadan güvenceye alınır. Firma kabul edince hesabına geçer." }
+        {
+          "title": "Ücretsiz kayıt ol",
+          "body": "Telefonunu doğrula, IBAN’ını ekle. Kayıt ve kullanım tamamen ücretsiz."
+        },
+        {
+          "title": "Sana uygun işi seç",
+          "body": "Örgü, paketleme, nikah şekeri… Kaç adet yapabileceğini sen belirlersin."
+        },
+        {
+          "title": "Demo gönder, sözleşmeyi imzala",
+          "body": "Firma demonu onaylayınca adet atanır. Sözleşmeyi SMS koduyla telefondan imzalarsın."
+        },
+        {
+          "title": "Üret, kargola, ödemeni al",
+          "body": "Ödemen sen başlamadan güvenceye alınır. Firma kabul edince hesabına geçer."
+        }
       ],
       "firm": [
-        { "title": "İlan aç", "body": "Toplam adet, birim fiyat, kalite kriteri ve teslim tarihi. Beş dakikada yayında." },
-        { "title": "Demoları değerlendir", "body": "Puanlı ve kimliği doğrulanmış üreticilerden gelen demoları onayla, adetleri dağıt." },
-        { "title": "Ödemeyi güvenceye al", "body": "Tutar lisanslı ödeme kuruluşunda bloke edilir. Malzemeyi kargolarsın, üretim başlar." },
-        { "title": "Kabul et, belgen hazır", "body": "Partiyi tamamen ya da kısmen kabul et; kabul edilmeyen adedin parası sana iade edilir." }
+        {
+          "title": "İlan aç",
+          "body": "Toplam adet, birim fiyat, kalite kriteri ve teslim tarihi. Beş dakikada yayında."
+        },
+        {
+          "title": "Demoları değerlendir",
+          "body": "Puanlı ve kimliği doğrulanmış üreticilerden gelen demoları onayla, adetleri dağıt."
+        },
+        {
+          "title": "Ödemeyi güvenceye al",
+          "body": "Tutar lisanslı ödeme kuruluşunda bloke edilir. Malzemeyi kargolarsın, üretim başlar."
+        },
+        {
+          "title": "Kabul et, belgen hazır",
+          "body": "Partiyi tamamen ya da kısmen kabul et; kabul edilmeyen adedin parası sana iade edilir."
+        }
       ]
     },
     "compare": {
@@ -149,22 +340,60 @@
       "col_groups": "Sosyal medya grupları",
       "col_imece": "imece",
       "rows": [
-        { "topic": "Ödeme", "before": "Elden, güvencesiz", "after": "İşten önce bloke edilir, kabulde aktarılır" },
-        { "topic": "Sözleşme", "before": "Yok, yorumlarda yazışma", "after": "Her iş için e-imzalı eser sözleşmesi" },
-        { "topic": "Kalite", "before": "Demo fotoğrafı, söz", "after": "Demo onayı, gerekçeli kabul / kısmi kabul" },
-        { "topic": "Anlaşmazlık", "before": "Grup yöneticisine şikayet", "after": "Para bloke kalır, platform arabulucu olur" },
-        { "topic": "Güven", "before": "Tanımadığın profil", "after": "Kimlik doğrulama, karşılıklı puanlama" }
+        {
+          "topic": "Ödeme",
+          "before": "Elden, güvencesiz",
+          "after": "İşten önce bloke edilir, kabulde aktarılır"
+        },
+        {
+          "topic": "Sözleşme",
+          "before": "Yok, yorumlarda yazışma",
+          "after": "Her iş için e-imzalı eser sözleşmesi"
+        },
+        {
+          "topic": "Kalite",
+          "before": "Demo fotoğrafı, söz",
+          "after": "Demo onayı, gerekçeli kabul / kısmi kabul"
+        },
+        {
+          "topic": "Anlaşmazlık",
+          "before": "Grup yöneticisine şikayet",
+          "after": "Para bloke kalır, platform arabulucu olur"
+        },
+        {
+          "topic": "Güven",
+          "before": "Tanımadığın profil",
+          "after": "Kimlik doğrulama, karşılıklı puanlama"
+        }
       ]
     },
     "faq": {
       "title": "Evde iş imkanı hakkında sık sorulan sorular",
       "items": [
-        { "q": "Üretici olarak ücret ödüyor muyum?", "a": "Hayır. Kayıt ve kullanım üreticiler için ücretsizdir. Platform komisyonunu firmalar öder." },
-        { "q": "Ödememi ne zaman alırım?", "a": "Firma, sen üretime başlamadan önce tutarı ödeme kuruluşunda bloke eder. Partiyi kabul ettiği anda kabul edilen adedin ücreti hesabına aktarılır. Firma süre içinde cevap vermezse parti otomatik kabul edilir." },
-        { "q": "Malzemeyi kim gönderiyor?", "a": "Firma. Malzemeler firmanın mülkiyetindedir ve sana emanet olarak gelir. Kargo ücretini kimin ödediği ilanda yazar." },
-        { "q": "Ürünlerim reddedilirse ne olur?", "a": "Firma red veya kısmi kabul için gerekçe yazmak zorundadır. İtiraz edersen tutar bloke kalır ve platform fotoğraflara bakarak karar verir." },
-        { "q": "Kimler üye olabilir?", "a": "18 yaşını doldurmuş herkes üretici olarak; vergi numarası olan firmalar ise yönetici onayından sonra iş veren olarak üye olabilir." },
-        { "q": "Bu bir iş sözleşmesi mi?", "a": "Hayır. Her iş, bağımsız çalışmaya dayanan bir eser sözleşmesidir (TBK 470). İşleri istediğin zaman, istediğin yerde yaparsın; her ilanı kabul ya da reddetme hakkın vardır." }
+        {
+          "q": "Üretici olarak ücret ödüyor muyum?",
+          "a": "Hayır. Kayıt ve kullanım üreticiler için ücretsizdir. Platform komisyonunu firmalar öder."
+        },
+        {
+          "q": "Ödememi ne zaman alırım?",
+          "a": "Firma, sen üretime başlamadan önce tutarı ödeme kuruluşunda bloke eder. Partiyi kabul ettiği anda kabul edilen adedin ücreti hesabına aktarılır. Firma süre içinde cevap vermezse parti otomatik kabul edilir."
+        },
+        {
+          "q": "Malzemeyi kim gönderiyor?",
+          "a": "Firma. Malzemeler firmanın mülkiyetindedir ve sana emanet olarak gelir. Kargo ücretini kimin ödediği ilanda yazar."
+        },
+        {
+          "q": "Ürünlerim reddedilirse ne olur?",
+          "a": "Firma red veya kısmi kabul için gerekçe yazmak zorundadır. İtiraz edersen tutar bloke kalır ve platform fotoğraflara bakarak karar verir."
+        },
+        {
+          "q": "Kimler üye olabilir?",
+          "a": "18 yaşını doldurmuş herkes üretici olarak; vergi numarası olan firmalar ise yönetici onayından sonra iş veren olarak üye olabilir."
+        },
+        {
+          "q": "Bu bir iş sözleşmesi mi?",
+          "a": "Hayır. Her iş, bağımsız çalışmaya dayanan bir eser sözleşmesidir (TBK 470). İşleri istediğin zaman, istediğin yerde yaparsın; her ilanı kabul ya da reddetme hakkın vardır."
+        }
       ]
     },
     "final": {
@@ -538,22 +767,55 @@
     "kvkk": {
       "title": "KVKK Aydınlatma Metni",
       "sections": [
-        { "heading": "Veri sorumlusu", "body": "imece platformu, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur." },
-        { "heading": "İşlenen veriler", "body": "Ad soyad, cep telefonu, T.C. kimlik numarasının tek yönlü özeti, doğum tarihi, IBAN (şifreli), şehir; firmalar için unvan ve vergi numarası; işlem ve sözleşme onay kayıtları (zaman, IP adresi, cihaz bilgisi)." },
-        { "heading": "Amaç", "body": "Üyelik oluşturma, kimlik ve yaş doğrulama, iş eşleştirme, eser sözleşmesinin kurulması ve ispatı, ödemelerin lisanslı ödeme kuruluşu aracılığıyla yapılması, yasal yükümlülüklerin yerine getirilmesi." },
-        { "heading": "Aktarım", "body": "Veriler yalnızca işin gerektirdiği ölçüde karşı tarafa (firma / üretici), ödeme kuruluşuna, SMS ve kargo hizmet sağlayıcılarına ve yetkili kamu kurumlarına aktarılır." },
-        { "heading": "Saklama süresi", "body": "Üyelik süresince ve yasal zamanaşımı süreleri boyunca saklanır, ardından silinir veya anonimleştirilir." },
-        { "heading": "Haklarınız", "body": "KVKK madde 11 kapsamındaki başvurularınızı kvkk@imece.example adresine iletebilirsiniz." }
+        {
+          "heading": "Veri sorumlusu",
+          "body": "imece platformu, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur."
+        },
+        {
+          "heading": "İşlenen veriler",
+          "body": "Ad soyad, cep telefonu, T.C. kimlik numarasının tek yönlü özeti, doğum tarihi, IBAN (şifreli), şehir; firmalar için unvan ve vergi numarası; işlem ve sözleşme onay kayıtları (zaman, IP adresi, cihaz bilgisi)."
+        },
+        {
+          "heading": "Amaç",
+          "body": "Üyelik oluşturma, kimlik ve yaş doğrulama, iş eşleştirme, eser sözleşmesinin kurulması ve ispatı, ödemelerin lisanslı ödeme kuruluşu aracılığıyla yapılması, yasal yükümlülüklerin yerine getirilmesi."
+        },
+        {
+          "heading": "Aktarım",
+          "body": "Veriler yalnızca işin gerektirdiği ölçüde karşı tarafa (firma / üretici), ödeme kuruluşuna, SMS ve kargo hizmet sağlayıcılarına ve yetkili kamu kurumlarına aktarılır."
+        },
+        {
+          "heading": "Saklama süresi",
+          "body": "Üyelik süresince ve yasal zamanaşımı süreleri boyunca saklanır, ardından silinir veya anonimleştirilir."
+        },
+        {
+          "heading": "Haklarınız",
+          "body": "KVKK madde 11 kapsamındaki başvurularınızı kvkk@imece.example adresine iletebilirsiniz."
+        }
       ]
     },
     "terms": {
       "title": "Platform Kullanım Sözleşmesi",
       "sections": [
-        { "heading": "Taraflar ve konu", "body": "Bu sözleşme imece platformu ile üye arasında, platformun kullanım koşullarını düzenler." },
-        { "heading": "Platformun rolü", "body": "imece aracı hizmet sağlayıcıdır. İş sözleşmeleri firma ile üretici arasında kurulur; platform bu sözleşmelerin tarafı değildir." },
-        { "heading": "Bağımsız çalışma", "body": "Üreticiler işleri kendi belirledikleri zaman ve yöntemle, bağımsız olarak yapar. Her ilanı kabul veya reddetme hakları vardır." },
-        { "heading": "Ücretlendirme", "body": "Üretici üyelik ücretsizdir. Firmalardan tamamlanan işler üzerinden komisyon alınır." },
-        { "heading": "Yasaklar", "body": "18 yaşından küçüklerin çalıştırılması ve sağlığa zararlı işler içeren ilanlar yasaktır." }
+        {
+          "heading": "Taraflar ve konu",
+          "body": "Bu sözleşme imece platformu ile üye arasında, platformun kullanım koşullarını düzenler."
+        },
+        {
+          "heading": "Platformun rolü",
+          "body": "imece aracı hizmet sağlayıcıdır. İş sözleşmeleri firma ile üretici arasında kurulur; platform bu sözleşmelerin tarafı değildir."
+        },
+        {
+          "heading": "Bağımsız çalışma",
+          "body": "Üreticiler işleri kendi belirledikleri zaman ve yöntemle, bağımsız olarak yapar. Her ilanı kabul veya reddetme hakları vardır."
+        },
+        {
+          "heading": "Ücretlendirme",
+          "body": "Üretici üyelik ücretsizdir. Firmalardan tamamlanan işler üzerinden komisyon alınır."
+        },
+        {
+          "heading": "Yasaklar",
+          "body": "18 yaşından küçüklerin çalıştırılması ve sağlığa zararlı işler içeren ilanlar yasaktır."
+        }
       ]
     }
   }

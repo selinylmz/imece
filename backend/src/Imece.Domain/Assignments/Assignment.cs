@@ -196,7 +196,7 @@ public sealed class Assignment : AggregateRoot
     {
         EnsureStatus(AssignmentStatus.Shipped);
         Guard.Against(acceptedQuantity < 0 || acceptedQuantity > AssignedQuantity, "assignment.invalid_accepted_quantity",
-            $"Kabul edilen adet 0 ile {AssignedQuantity} arasında olmalı.");
+            $"Kabul edilen adet 0 ile {AssignedQuantity} arasında olmalı.", new { max = AssignedQuantity });
         Guard.Against(acceptedQuantity < AssignedQuantity && string.IsNullOrWhiteSpace(note), "assignment.reason_required",
             "Kısmi kabul veya redde gerekçe zorunludur.");
 
@@ -243,7 +243,7 @@ public sealed class Assignment : AggregateRoot
     private void TransitionFrom(AssignmentStatus target, params AssignmentStatus[] allowedFrom)
     {
         Guard.Against(!allowedFrom.Contains(Status), "assignment.invalid_transition",
-            $"'{Status}' durumundan '{target}' durumuna geçilemez.");
+            $"'{Status}' durumundan '{target}' durumuna geçilemez.", new { from = Status.ToString(), to = target.ToString() });
         var previous = Status;
         Status = target;
         Touch();
@@ -251,7 +251,8 @@ public sealed class Assignment : AggregateRoot
     }
 
     private void EnsureStatus(AssignmentStatus expected) =>
-        Guard.Against(Status != expected, "assignment.invalid_state", $"Bu işlem için durum '{expected}' olmalı (şu an '{Status}').");
+        Guard.Against(Status != expected, "assignment.invalid_state", $"Bu işlem için durum '{expected}' olmalı (şu an '{Status}').",
+            new { expected = expected.ToString(), current = Status.ToString() });
 
     private void EnsureFirm(Guid firmId) =>
         Guard.Against(firmId != FirmId, "assignment.forbidden", "Bu atama üzerinde yetkiniz yok.");

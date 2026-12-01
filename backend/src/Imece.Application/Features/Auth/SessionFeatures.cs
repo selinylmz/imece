@@ -28,11 +28,11 @@ public sealed class LoginHandler(IAppDbContext db, IPasswordHasher hasher, ICloc
         {
             // Kullanıcı yokken de şifre hash'i hesaplanır: yanıt süresi "numara kayıtlı mı?" bilgisini sızdırmaz.
             hasher.Hash(cmd.Password);
-            throw new UnauthorizedException(InvalidCredentials);
+            throw new UnauthorizedException(InvalidCredentials, "auth.invalid_credentials");
         }
 
         if (user.IsLockedOut(now))
-            throw new AccountLockedException(LockedMessage(user, now));
+            throw LockedError(user, now);
 
         if (!hasher.Verify(user.PasswordHash, cmd.Password))
         {
@@ -40,8 +40,8 @@ public sealed class LoginHandler(IAppDbContext db, IPasswordHasher hasher, ICloc
             await db.SaveChangesAsync(ct);
             logger.LogWarning("Hatalı giriş denemesi: {Phone}", PhoneNumber.Mask(user.PhoneNumber));
 
-            if (user.IsLockedOut(now)) throw new AccountLockedException(LockedMessage(user, now));
-            throw new UnauthorizedException(InvalidCredentials);
+            if (user.IsLockedOut(now)) throw LockedError(user, now);
+            throw new UnauthorizedException(InvalidCredentials, "auth.invalid_credentials");
         }
 
         user.RecordSuccessfulLogin(now);
@@ -50,10 +50,12 @@ public sealed class LoginHandler(IAppDbContext db, IPasswordHasher hasher, ICloc
         return session;
     }
 
-    private static string LockedMessage(User user, DateTime now)
+    private static AccountLockedException LockedError(User user, DateTime now)
     {
         var minutes = Math.Max(1, (int)Math.Ceiling((user.LockoutEndsAt!.Value - now).TotalMinutes));
-        return $"Çok fazla hatalı deneme yapıldı. Hesabınız {minutes} dakika kilitli. Şifrenizi unuttuysanız sıfırlayabilirsiniz.";
+        return new AccountLockedException(
+            $"Çok fazla hatalı deneme yapıldı. Hesabınız {minutes} dakika kilitli. Şifrenizi unuttuysanız sıfırlayabilirsiniz.",
+            "auth.locked", new { minutes });
     }
 }
 
@@ -69,12 +71,12 @@ public sealed class RefreshSessionHandler(IAppDbContext db, IClock clock, Sessio
 
     public async Task<AuthResult> Handle(RefreshSessionCommand cmd, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(cmd.RefreshToken)) throw new UnauthorizedException("Oturum bulunamadı.");
+        if (string.IsNullOrEmpty(cmd.RefreshToken)) throw new UnauthorizedException("Oturum bulunamadı.", "session.not_found");
 
         var now = clock.UtcNow;
         var hash = SessionIssuer.Hash(cmd.RefreshToken);
         var token = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash, ct)
-                    ?? throw new UnauthorizedException("Oturum bulunamadı.");
+                    ?? throw new UnauthorizedException("Oturum bulunamadı.", "session.not_found");
 
         if (token.RevokedAt is not null)
         {
@@ -88,13 +90,13 @@ public sealed class RefreshSessionHandler(IAppDbContext db, IClock clock, Sessio
                 await db.SaveChangesAsync(ct);
                 logger.LogWarning("Refresh token yeniden kullanıldı; oturum ailesi {Family} kapatıldı", token.FamilyId);
             }
-            throw new UnauthorizedException("Oturumunuz sonlandı. Lütfen tekrar giriş yapın.");
+            throw new UnauthorizedException("Oturumunuz sonlandı. Lütfen tekrar giriş yapın.", "session.revoked");
         }
 
-        if (!token.IsActive(now)) throw new UnauthorizedException("Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.");
+        if (!token.IsActive(now)) throw new UnauthorizedException("Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.", "session.expired");
 
-        var user = await db.Users.FindAsync([token.UserId], ct) ?? throw new UnauthorizedException("Oturum bulunamadı.");
-        if (user.IsLockedOut(now)) throw new UnauthorizedException("Hesabınız geçici olarak kilitli.");
+        var user = await db.Users.FindAsync([token.UserId], ct) ?? throw new UnauthorizedException("Oturum bulunamadı.", "session.not_found");
+        if (user.IsLockedOut(now)) throw new UnauthorizedException("Hesabınız geçici olarak kilitli.", "auth.locked_short");
 
         var session = sessions.Issue(user, token.FamilyId, out var next);
         token.Revoke(now, "rotated", next.Id);

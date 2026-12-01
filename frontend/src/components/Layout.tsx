@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Trans, useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { usePlatform } from '../platform';
+import LanguageSwitcher from './LanguageSwitcher';
 import Logo from './Logo';
 
 export default function Layout() {
@@ -35,6 +36,7 @@ export default function Layout() {
           {user?.role === 'Admin' && <NavLink to="/yonetim">{t('nav.admin')}</NavLink>}
         </nav>
         <div className="session">
+          <LanguageSwitcher />
           {user ? (
             <>
               <span className="avatar" aria-hidden="true">

@@ -25,13 +25,13 @@ public sealed class RegisterWorkerValidator : AbstractValidator<RegisterWorkerCo
     {
         RuleFor(x => x.PhoneNumber).ValidPhone();
         RuleFor(x => x.Password).StrongPassword();
-        RuleFor(x => x.FullName).NotEmpty().WithMessage("Ad soyad boş olamaz.").MaximumLength(120);
-        RuleFor(x => x.NationalId).Must(TurkishNationalId.IsValid).WithMessage("Geçersiz T.C. kimlik numarası.");
+        RuleFor(x => x.FullName).NotEmpty().WithMessage("Ad soyad boş olamaz.").WithErrorCode("validation.full_name_required").MaximumLength(120);
+        RuleFor(x => x.NationalId).Must(TurkishNationalId.IsValid).WithMessage("Geçersiz T.C. kimlik numarası.").WithErrorCode("validation.national_id");
         RuleFor(x => x.Iban).Must(i => System.Text.RegularExpressions.Regex.IsMatch(
                 (i ?? "").Replace(" ", "").ToUpperInvariant(), @"^TR\d{24}$"))
-            .WithMessage("IBAN TR ile başlamalı ve 26 karakter olmalı.");
-        RuleFor(x => x.AcceptTerms).Equal(true).WithMessage("Kullanım sözleşmesini onaylamanız gerekiyor.");
-        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.");
+            .WithMessage("IBAN TR ile başlamalı ve 26 karakter olmalı.").WithErrorCode("validation.iban");
+        RuleFor(x => x.AcceptTerms).Equal(true).WithMessage("Kullanım sözleşmesini onaylamanız gerekiyor.").WithErrorCode("validation.accept_terms");
+        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.").WithErrorCode("validation.accept_kvkk");
     }
 }
 
@@ -41,11 +41,11 @@ public sealed class RegisterFirmValidator : AbstractValidator<RegisterFirmComman
     {
         RuleFor(x => x.PhoneNumber).ValidPhone();
         RuleFor(x => x.Password).StrongPassword();
-        RuleFor(x => x.FullName).NotEmpty().WithMessage("Yetkili adı boş olamaz.").MaximumLength(120);
-        RuleFor(x => x.CompanyName).NotEmpty().WithMessage("Firma unvanı boş olamaz.").MaximumLength(200);
-        RuleFor(x => x.TaxNumber).Matches(@"^\d{10}$").WithMessage("Vergi numarası 10 haneli olmalı.");
-        RuleFor(x => x.AcceptTerms).Equal(true).WithMessage("Kullanım sözleşmesini onaylamanız gerekiyor.");
-        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.");
+        RuleFor(x => x.FullName).NotEmpty().WithMessage("Yetkili adı boş olamaz.").WithErrorCode("validation.contact_name_required").MaximumLength(120);
+        RuleFor(x => x.CompanyName).NotEmpty().WithMessage("Firma unvanı boş olamaz.").WithErrorCode("validation.company_name_required").MaximumLength(200);
+        RuleFor(x => x.TaxNumber).Matches(@"^\d{10}$").WithMessage("Vergi numarası 10 haneli olmalı.").WithErrorCode("validation.tax_number");
+        RuleFor(x => x.AcceptTerms).Equal(true).WithMessage("Kullanım sözleşmesini onaylamanız gerekiyor.").WithErrorCode("validation.accept_terms");
+        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.").WithErrorCode("validation.accept_kvkk");
     }
 }
 
@@ -57,12 +57,12 @@ public sealed class RegisterHandlers(
 {
     public async Task<AuthResult> Handle(RegisterWorkerCommand cmd, CancellationToken ct)
     {
-        PreLaunchGuard.EnsureOpen(launch, "üyelik");
+        PreLaunchGuard.EnsureOpen(launch, PreLaunchGuard.Registration);
         var phone = await ConsumeVerification(cmd.VerificationId, cmd.PhoneNumber, ct);
 
         var nationalIdHash = protector.Hash(cmd.NationalId);
         if (await db.Users.AnyAsync(u => u.NationalIdHash == nationalIdHash, ct))
-            throw new ConflictException("Bu T.C. kimlik numarası ile kayıtlı bir hesap var.");
+            throw new ConflictException("Bu T.C. kimlik numarası ile kayıtlı bir hesap var.", "auth.national_id_registered");
 
         // Üretimde burada NVİ KPS servisiyle ad-soyad ve doğum yılı eşleşmesi doğrulanır.
         var user = User.RegisterWorker(phone, cmd.FullName.Trim(), nationalIdHash, cmd.BirthDate, cmd.City,
@@ -73,7 +73,7 @@ public sealed class RegisterHandlers(
 
     public async Task<AuthResult> Handle(RegisterFirmCommand cmd, CancellationToken ct)
     {
-        PreLaunchGuard.EnsureOpen(launch, "üyelik");
+        PreLaunchGuard.EnsureOpen(launch, PreLaunchGuard.Registration);
         var phone = await ConsumeVerification(cmd.VerificationId, cmd.PhoneNumber, ct);
         var user = User.RegisterFirm(phone, cmd.FullName.Trim(), cmd.CompanyName.Trim(), cmd.TaxNumber, cmd.City);
         return await Complete(user, cmd.Password, ct);
@@ -84,11 +84,11 @@ public sealed class RegisterHandlers(
     {
         var phone = PhoneNumber.Normalize(rawPhone)!;
         var verification = await db.PhoneVerifications.FindAsync([verificationId], ct)
-                           ?? throw new ConflictException("Telefon doğrulaması bulunamadı. Lütfen yeniden kod isteyin.");
+                           ?? throw new ConflictException("Telefon doğrulaması bulunamadı. Lütfen yeniden kod isteyin.", "verification.not_found");
         verification.Consume(phone, VerificationPurpose.Registration, clock.UtcNow);
 
         if (await db.Users.AnyAsync(u => u.PhoneNumber == phone, ct))
-            throw new ConflictException("Bu numara ile kayıtlı bir hesap var.");
+            throw new ConflictException("Bu numara ile kayıtlı bir hesap var.", "auth.phone_registered");
         return phone;
     }
 

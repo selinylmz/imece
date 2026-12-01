@@ -24,15 +24,31 @@ public abstract class AggregateRoot : Entity
 
 public interface IDomainEvent;
 
-public sealed class DomainException(string code, string message) : Exception(message)
+/// <summary>
+/// İş kuralı ihlali. <see cref="Code"/> dilden bağımsız, sabit bir anahtardır (örn. "listing.insufficient_quantity");
+/// ön yüz kullanıcıya gösterilecek metni bu koda göre seçili dilin dosyasından alır.
+/// Mesaj yalnızca API'yi doğrudan kullananlar ve loglar içindir (Türkçe).
+/// <see cref="Args"/> metne yerleştirilecek değerlerdir (örn. { remaining = 10 }).
+/// </summary>
+public sealed class DomainException(string code, string message, object? args = null) : Exception(message)
 {
     public string Code { get; } = code;
+    public IReadOnlyDictionary<string, object?> Args { get; } = ErrorArgs.From(args);
+}
+
+public static class ErrorArgs
+{
+    /// <summary>new { min = 1, max = 5 } → { "min": 1, "max": 5 }</summary>
+    public static IReadOnlyDictionary<string, object?> From(object? args) =>
+        args is null
+            ? new Dictionary<string, object?>()
+            : args.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(args));
 }
 
 internal static class Guard
 {
-    public static void Against(bool condition, string code, string message)
+    public static void Against(bool condition, string code, string message, object? args = null)
     {
-        if (condition) throw new DomainException(code, message);
+        if (condition) throw new DomainException(code, message, args);
     }
 }

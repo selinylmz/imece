@@ -59,7 +59,7 @@ public sealed class CreateListingHandler(IAppDbContext db, ICurrentUser current,
     public async Task<Guid> Handle(CreateListingCommand c, CancellationToken ct)
     {
         var firm = await db.Users.FindAsync([current.UserId], ct) ?? throw new NotFoundException("Firma", current.UserId);
-        if (!firm.IsApproved) throw new ForbiddenException("Firma hesabınız henüz yönetici tarafından onaylanmadı.");
+        if (!firm.IsApproved) throw new ForbiddenException("Firma hesabınız henüz yönetici tarafından onaylanmadı.", "firm.not_approved");
 
         var listing = Listing.Create(firm.Id, c.Title.Trim(), c.Description, c.Category, c.City, c.RecipeUrl, c.ImageUrl,
             c.TotalQuantity, c.UnitPrice, c.MinPerWorker, c.MaxPerWorker, c.Deadline, c.QualityCriteria,

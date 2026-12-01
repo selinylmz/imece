@@ -42,7 +42,7 @@ public sealed class User : AggregateRoot
         string? city, string encryptedIban, DateOnly today)
     {
         Guard.Against(AgeOn(birthDate, today) < MinimumAge, "user.underage",
-            $"Platforma yalnızca {MinimumAge} yaşından büyükler kayıt olabilir.");
+            $"Platforma yalnızca {MinimumAge} yaşından büyükler kayıt olabilir.", new { age = MinimumAge });
 
         return new User
         {

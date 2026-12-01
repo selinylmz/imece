@@ -44,16 +44,17 @@ public sealed class SendPhoneCodeHandler(IAppDbContext db, ISmsSender sms, ISens
             .ToListAsync(ct);
 
         if (recent.Count >= o.OtpMaxPerHour)
-            throw new TooManyRequestsException("Bu numaraya çok fazla kod gönderildi. Lütfen bir saat sonra tekrar deneyin.");
+            throw new TooManyRequestsException("Bu numaraya çok fazla kod gönderildi. Lütfen bir saat sonra tekrar deneyin.", "verification.hourly_limit");
         if (recent.Count > 0 && (now - recent[0]).TotalSeconds < o.OtpResendSeconds)
         {
             var wait = o.OtpResendSeconds - (int)(now - recent[0]).TotalSeconds;
-            throw new TooManyRequestsException($"Yeni kod istemek için {wait} saniye bekleyin.");
+            throw new TooManyRequestsException($"Yeni kod istemek için {wait} saniye bekleyin.", "verification.resend_wait",
+                new { seconds = wait });
         }
 
         var userExists = await db.Users.AnyAsync(u => u.PhoneNumber == phone, ct);
         if (cmd.Purpose == VerificationPurpose.Registration && userExists)
-            throw new ConflictException("Bu numara ile kayıtlı bir hesap var. Giriş yapın veya şifrenizi sıfırlayın.");
+            throw new ConflictException("Bu numara ile kayıtlı bir hesap var. Giriş yapın veya şifrenizi sıfırlayın.", "auth.phone_registered");
 
         var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
         var verification = PhoneVerification.Issue(phone, cmd.Purpose, code, HashCode, now,
@@ -80,7 +81,7 @@ public sealed record VerifyPhoneCodeCommand(Guid VerificationId, string Code) : 
 public sealed class VerifyPhoneCodeValidator : AbstractValidator<VerifyPhoneCodeCommand>
 {
     public VerifyPhoneCodeValidator() =>
-        RuleFor(x => x.Code).Matches(@"^\d{6}$").WithMessage("Kod 6 haneli olmalı.");
+        RuleFor(x => x.Code).Matches(@"^\d{6}$").WithMessage("Kod 6 haneli olmalı.").WithErrorCode("validation.code_format");
 }
 
 public sealed class VerifyPhoneCodeHandler(IAppDbContext db, ISensitiveDataProtector protector, IClock clock,

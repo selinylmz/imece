@@ -3,7 +3,7 @@ import { locale } from './i18n';
 
 // Para ve tarih biçimleri etkin dilin yerel ayarını kullanır (tr → 1.980,00 ₺, 14 Aralık 2026).
 export const formatMoney = (v: number) =>
-  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'TRY' }).format(v);
+  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }).format(v);
 export const formatDate = (v: string) =>
   new Intl.DateTimeFormat(locale(), { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date(v));
 export const formatDateTime = (v: string) =>

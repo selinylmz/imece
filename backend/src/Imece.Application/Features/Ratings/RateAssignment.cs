@@ -26,7 +26,7 @@ public sealed class RateAssignmentHandler(IAppDbContext db, ICurrentUser current
         var a = await db.Assignments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == c.AssignmentId, ct)
                 ?? throw new NotFoundException("Atama", c.AssignmentId);
 
-        if (a.Status != AssignmentStatus.Paid) throw new ConflictException("Yalnızca tamamlanmış işler puanlanabilir.");
+        if (a.Status != AssignmentStatus.Paid) throw new ConflictException("Yalnızca tamamlanmış işler puanlanabilir.", "rating.not_paid");
 
         Guid target;
         if (a.FirmId == current.UserId) target = a.WorkerId;
@@ -34,7 +34,7 @@ public sealed class RateAssignmentHandler(IAppDbContext db, ICurrentUser current
         else throw new ForbiddenException();
 
         if (await db.Ratings.AnyAsync(r => r.AssignmentId == a.Id && r.FromUserId == current.UserId, ct))
-            throw new ConflictException("Bu işi zaten puanladınız.");
+            throw new ConflictException("Bu işi zaten puanladınız.", "rating.already_rated");
 
         db.Ratings.Add(Rating.Create(a.Id, current.UserId, target, c.Score, c.Comment));
         await db.SaveChangesAsync(ct);

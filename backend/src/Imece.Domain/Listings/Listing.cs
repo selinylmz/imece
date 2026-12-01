@@ -101,16 +101,16 @@ public sealed class Listing : AggregateRoot
     {
         Guard.Against(Status != ListingStatus.Published, "listing.not_open", "İlan başvuruya açık değil.");
         Guard.Against(quantity < MinPerWorker || quantity > MaxPerWorker, "listing.quantity_out_of_range",
-            $"Taahhüt edilen adet {MinPerWorker} ile {MaxPerWorker} arasında olmalı.");
+            $"Taahhüt edilen adet {MinPerWorker} ile {MaxPerWorker} arasında olmalı.", new { min = MinPerWorker, max = MaxPerWorker });
         Guard.Against(quantity > RemainingQuantity, "listing.insufficient_quantity",
-            $"İlanda yalnızca {RemainingQuantity} adet kaldı.");
+            $"İlanda yalnızca {RemainingQuantity} adet kaldı.", new { remaining = RemainingQuantity });
     }
 
     public void Reserve(int quantity)
     {
         Guard.Against(Status != ListingStatus.Published, "listing.not_open", "İlan atamaya açık değil.");
         Guard.Against(quantity <= 0 || quantity > RemainingQuantity, "listing.insufficient_quantity",
-            $"Atanabilecek en fazla adet {RemainingQuantity}.");
+            $"Atanabilecek en fazla adet {RemainingQuantity}.", new { remaining = RemainingQuantity });
 
         AssignedQuantity += quantity;
         if (AssignedQuantity == TotalQuantity) Status = ListingStatus.Full;

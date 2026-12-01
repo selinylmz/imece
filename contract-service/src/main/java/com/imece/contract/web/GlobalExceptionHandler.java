@@ -20,12 +20,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
     ProblemDetail notFound(NotFoundException ex) {
-        return problem(HttpStatus.NOT_FOUND, ex.getMessage(), "not_found");
+        return problem(HttpStatus.NOT_FOUND, ex.getMessage(), ex.getCode());
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail forbidden(AccessDeniedException ex) {
-        return problem(HttpStatus.FORBIDDEN, ex.getMessage(), "forbidden");
+        return problem(HttpStatus.FORBIDDEN, ex.getMessage(), "contract.not_party");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
         var message = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> e.getDefaultMessage())
                 .findFirst().orElse("Doğrulama hatası");
-        return problem(HttpStatus.BAD_REQUEST, message, "validation");
+        return problem(HttpStatus.BAD_REQUEST, message, "validation.code_format");
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, String code) {

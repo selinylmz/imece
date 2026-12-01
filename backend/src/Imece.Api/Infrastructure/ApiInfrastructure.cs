@@ -17,11 +17,11 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
 
     public Guid UserId => Guid.TryParse(User?.FindFirst("sub")?.Value, out var id)
         ? id
-        : throw new ForbiddenException("Oturum bulunamadı.");
+        : throw new ForbiddenException("Oturum bulunamadı.", "session.not_found");
 
     public UserRole Role => Enum.TryParse<UserRole>(User?.FindFirst("role")?.Value, out var role)
         ? role
-        : throw new ForbiddenException("Oturum bulunamadı.");
+        : throw new ForbiddenException("Oturum bulunamadı.", "session.not_found");
 }
 
 /// <summary>
@@ -41,30 +41,46 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
     {
         Dictionary<string, string[]>? errors = null;
+        object? details = null;
         if (exception is ValidationException ve)
+        {
             errors = ve.Errors.GroupBy(e => e.PropertyName)
                 .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
+            // Ön yüz hatayı seçili dilde gösterebilsin diye her hatanın kodu ve kural değerleri de gönderilir.
+            // Girilen değer (PropertyValue) bilerek gönderilmez: şifre gibi hassas bir alan olabilir.
+            details = ve.Errors.Select(e => new
+            {
+                field = e.PropertyName,
+                code = e.ErrorCode,
+                args = e.FormattedMessagePlaceholderValues?
+                    .Where(kv => kv.Key is not ("PropertyValue" or "PropertyName" or "PropertyPath"))
+                    .ToDictionary(kv => kv.Key, kv => kv.Value)
+            }).ToList();
+        }
 
-        (int status, string title, string code) = exception switch
+        (int status, string title, string code, IReadOnlyDictionary<string, object?>? args) = exception switch
         {
-            ValidationException => (StatusCodes.Status400BadRequest, "Doğrulama hatası", "validation"),
-            DomainException d => (StatusCodes.Status422UnprocessableEntity, d.Message, d.Code),
-            NotFoundException => (StatusCodes.Status404NotFound, exception.Message, "not_found"),
-            UnauthorizedException => (StatusCodes.Status401Unauthorized, exception.Message, "unauthorized"),
-            AccountLockedException => (StatusCodes.Status423Locked, exception.Message, "locked"),
-            TooManyRequestsException => (StatusCodes.Status429TooManyRequests, exception.Message, "too_many_requests"),
-            ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message, "forbidden"),
-            ConflictException => (StatusCodes.Status409Conflict, exception.Message, "conflict"),
+            ValidationException => (StatusCodes.Status400BadRequest, "Doğrulama hatası", "validation", null),
+            DomainException d => (StatusCodes.Status422UnprocessableEntity, d.Message, d.Code, d.Args),
+            NotFoundException e => (StatusCodes.Status404NotFound, e.Message, e.Code, e.Args),
+            UnauthorizedException e => (StatusCodes.Status401Unauthorized, e.Message, e.Code, e.Args),
+            AccountLockedException e => (StatusCodes.Status423Locked, e.Message, e.Code, e.Args),
+            TooManyRequestsException e => (StatusCodes.Status429TooManyRequests, e.Message, e.Code, e.Args),
+            ForbiddenException e => (StatusCodes.Status403Forbidden, e.Message, e.Code, e.Args),
+            ConflictException e => (StatusCodes.Status409Conflict, e.Message, e.Code, e.Args),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict,
-                "Kayıt siz işlem yaparken değişti. Lütfen sayfayı yenileyip tekrar deneyin.", "concurrency"),
-            _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "internal")
+                "Kayıt siz işlem yaparken değişti. Lütfen sayfayı yenileyip tekrar deneyin.", "concurrency",
+                (IReadOnlyDictionary<string, object?>?)null),
+            _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "internal", null)
         };
 
         if (status == StatusCodes.Status500InternalServerError) logger.LogError(exception, "İşlenmeyen hata");
 
         context.Response.StatusCode = status;
         var problem = new ProblemDetails { Status = status, Title = title, Extensions = { ["code"] = code } };
+        if (args is { Count: > 0 }) problem.Extensions["args"] = args;
         if (errors is not null) problem.Extensions["errors"] = errors;
+        if (details is not null) problem.Extensions["details"] = details;
 
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {

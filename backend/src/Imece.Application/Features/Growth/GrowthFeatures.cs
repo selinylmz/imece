@@ -22,10 +22,16 @@ public sealed class LaunchOptions
 /// <summary>Ön kayıt döneminde gerçek kayıt ve başvuru sunucu tarafında da kapalıdır (yalnızca butonu gizlemek yetmez).</summary>
 public static class PreLaunchGuard
 {
+    public const string Registration = "registration";
+    public const string Apply = "apply";
+
     public static void EnsureOpen(IOptions<LaunchOptions> options, string action)
     {
-        if (options.Value.PreLaunchMode)
-            throw new ForbiddenException($"Platform açılış hazırlığında; {action} henüz açık değil. Ön kayıt yaparak sıraya girebilirsiniz.");
+        if (!options.Value.PreLaunchMode) return;
+        var what = action == Registration ? "üyelik" : "ilanlara başvuru";
+        throw new ForbiddenException(
+            $"Platform açılış hazırlığında; {what} henüz açık değil. Ön kayıt yaparak sıraya girebilirsiniz.",
+            $"prelaunch.{action}_closed");
     }
 }
 
@@ -86,14 +92,14 @@ public sealed class JoinWaitlistValidator : AbstractValidator<JoinWaitlistComman
 {
     public JoinWaitlistValidator()
     {
-        RuleFor(x => x.FullName).NotEmpty().WithMessage("Ad soyad boş olamaz.").MaximumLength(120);
+        RuleFor(x => x.FullName).NotEmpty().WithMessage("Ad soyad boş olamaz.").WithErrorCode("validation.full_name_required").MaximumLength(120);
         RuleFor(x => x.PhoneNumber).Must(p => PhoneNumber.Normalize(p) is not null)
-            .WithMessage("Geçerli bir cep telefonu numarası girin.");
-        RuleFor(x => x.City).NotEmpty().WithMessage("Şehir seçin.").MaximumLength(60);
-        RuleFor(x => x.Categories).NotEmpty().WithMessage("En az bir iş türü seçin.");
-        RuleForEach(x => x.Categories).Must(c => LaunchOptions.Categories.Contains(c)).WithMessage("Geçersiz iş türü.");
-        RuleFor(x => x.WeeklyHours).InclusiveBetween(1, 80).WithMessage("Haftalık saat 1 ile 80 arasında olmalı.");
-        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.");
+            .WithMessage("Geçerli bir cep telefonu numarası girin.").WithErrorCode("validation.phone");
+        RuleFor(x => x.City).NotEmpty().WithMessage("Şehir seçin.").WithErrorCode("validation.city_required").MaximumLength(60);
+        RuleFor(x => x.Categories).NotEmpty().WithMessage("En az bir iş türü seçin.").WithErrorCode("validation.category_required");
+        RuleForEach(x => x.Categories).Must(c => LaunchOptions.Categories.Contains(c)).WithMessage("Geçersiz iş türü.").WithErrorCode("validation.category_invalid");
+        RuleFor(x => x.WeeklyHours).InclusiveBetween(1, 80).WithMessage("Haftalık saat 1 ile 80 arasında olmalı.").WithErrorCode("validation.weekly_hours");
+        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.").WithErrorCode("validation.accept_kvkk");
     }
 }
 
@@ -130,7 +136,7 @@ public sealed class ConfirmWaitlistPhoneHandler(IAppDbContext db, IClock clock) 
     {
         var entry = await db.WaitlistEntries.FindAsync([cmd.EntryId], ct) ?? throw new NotFoundException("Ön kayıt", cmd.EntryId);
         var verification = await db.PhoneVerifications.FindAsync([cmd.VerificationId], ct)
-                           ?? throw new ConflictException("Doğrulama bulunamadı.");
+                           ?? throw new ConflictException("Doğrulama bulunamadı.", "verification.not_found");
 
         verification.Consume(entry.PhoneNumber, VerificationPurpose.Waitlist, clock.UtcNow);
         entry.MarkPhoneVerified(clock.UtcNow);
@@ -149,16 +155,16 @@ public sealed class SubmitFirmLeadValidator : AbstractValidator<SubmitFirmLeadCo
 {
     public SubmitFirmLeadValidator()
     {
-        RuleFor(x => x.CompanyName).NotEmpty().WithMessage("Firma adı boş olamaz.").MaximumLength(200);
-        RuleFor(x => x.ContactName).NotEmpty().WithMessage("Yetkili adı boş olamaz.").MaximumLength(120);
+        RuleFor(x => x.CompanyName).NotEmpty().WithMessage("Firma adı boş olamaz.").WithErrorCode("validation.company_name_required").MaximumLength(200);
+        RuleFor(x => x.ContactName).NotEmpty().WithMessage("Yetkili adı boş olamaz.").WithErrorCode("validation.contact_name_required").MaximumLength(120);
         RuleFor(x => x.PhoneNumber).Must(p => PhoneNumber.Normalize(p) is not null)
-            .WithMessage("Geçerli bir cep telefonu numarası girin.");
-        RuleFor(x => x.City).NotEmpty().WithMessage("Şehir girin.").MaximumLength(60);
-        RuleFor(x => x.Category).Must(c => LaunchOptions.Categories.Contains(c)).WithMessage("İş türü seçin.");
-        RuleFor(x => x.ProductDescription).NotEmpty().WithMessage("Ürünü kısaca anlatın.").MaximumLength(2000);
-        RuleFor(x => x.Quantity).InclusiveBetween(1, 10_000_000).WithMessage("Adet geçerli değil.");
+            .WithMessage("Geçerli bir cep telefonu numarası girin.").WithErrorCode("validation.phone");
+        RuleFor(x => x.City).NotEmpty().WithMessage("Şehir girin.").WithErrorCode("validation.city_required").MaximumLength(60);
+        RuleFor(x => x.Category).Must(c => LaunchOptions.Categories.Contains(c)).WithMessage("İş türü seçin.").WithErrorCode("validation.category_required");
+        RuleFor(x => x.ProductDescription).NotEmpty().WithMessage("Ürünü kısaca anlatın.").WithErrorCode("validation.description_required").MaximumLength(2000);
+        RuleFor(x => x.Quantity).InclusiveBetween(1, 10_000_000).WithMessage("Adet geçerli değil.").WithErrorCode("validation.quantity");
         RuleFor(x => x.Notes).MaximumLength(2000);
-        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.");
+        RuleFor(x => x.AcceptKvkk).Equal(true).WithMessage("KVKK aydınlatma metnini onaylamanız gerekiyor.").WithErrorCode("validation.accept_kvkk");
     }
 }
 

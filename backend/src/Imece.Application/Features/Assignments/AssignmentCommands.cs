@@ -126,12 +126,12 @@ public sealed class ApplyToListingHandler(IAppDbContext db, ICurrentUser current
 {
     public async Task<Guid> Handle(ApplyToListingCommand c, CancellationToken ct)
     {
-        Growth.PreLaunchGuard.EnsureOpen(launch, "ilanlara başvuru");
+        Growth.PreLaunchGuard.EnsureOpen(launch, Growth.PreLaunchGuard.Apply);
         var listing = await db.Listings.FindAsync([c.ListingId], ct) ?? throw new NotFoundException("İlan", c.ListingId);
 
         var hasActive = await db.Assignments.AnyAsync(a => a.ListingId == c.ListingId && a.WorkerId == current.UserId
             && a.Status != AssignmentStatus.Closed, ct);
-        if (hasActive) throw new ConflictException("Bu ilana zaten başvurdunuz.");
+        if (hasActive) throw new ConflictException("Bu ilana zaten başvurdunuz.", "assignment.already_applied");
 
         var assignment = Assignment.Apply(listing, current.UserId, c.Quantity, c.Note);
         db.Assignments.Add(assignment);
@@ -201,7 +201,7 @@ public sealed class AssignmentWorkflowHandlers(
         var a = await Load(c.AssignmentId, ct);
         if (a.FirmId != current.UserId) throw new ForbiddenException();
         if (a.Status != AssignmentStatus.ContractSigned)
-            throw new ConflictException("Ödeme, sözleşme iki tarafça imzalandıktan sonra yapılabilir.");
+            throw new ConflictException("Ödeme, sözleşme iki tarafça imzalandıktan sonra yapılabilir.", "payment.contract_not_signed");
 
         var rate = paymentOptions.Value.CommissionRate;
         var total = Payment.CalculateTotalCharge(a.AssignedQuantity, a.UnitPrice, rate);
@@ -280,7 +280,7 @@ public sealed class SettlementService(IAppDbContext db, IPaymentGateway gateway,
         if (assignment.Status is not (AssignmentStatus.Accepted or AssignmentStatus.Refunded)) return;
 
         var payment = await db.Payments.FirstOrDefaultAsync(p => p.AssignmentId == assignment.Id, ct)
-                      ?? throw new ConflictException("Bu atamaya ait ödeme bulunamadı.");
+                      ?? throw new ConflictException("Bu atamaya ait ödeme bulunamadı.", "payment.not_found");
 
         payment.Settle(assignment.Status == AssignmentStatus.Refunded ? 0 : assignment.AcceptedQuantity, clock.UtcNow);
         await gateway.ReleaseAsync(payment.ProviderReference, payment.ReleasedToWorker, payment.ReleasedCommission,

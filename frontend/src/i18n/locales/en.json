@@ -1,0 +1,822 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "send": "Send",
+    "sending": "Sending…",
+    "saving": "Saving…",
+    "refresh": "Refresh",
+    "change": "Change",
+    "optional": "Optional",
+    "back_home": "Back to home",
+    "units": "{{count}} pcs",
+    "per_unit": "{{price}} / piece",
+    "deadline_on": "Due {{date}}",
+    "sample_listing": "Sample listing",
+    "sample_firm": "Sample company",
+    "no_rating": "No ratings yet",
+    "no_data": "No data yet.",
+    "direct": "(direct)",
+    "kvkk_link": "KVKK privacy notice",
+    "terms_link": "Terms of use"
+  },
+  "errors": {
+    "network": "Could not reach the server. Please check your internet connection.",
+    "unexpected": "An unexpected error occurred.",
+    "codes": {
+      "not_found": "The record you are looking for was not found.",
+      "forbidden": "You don't have permission to do this.",
+      "unauthorized": "We could not verify your session. Please log in again.",
+      "conflict": "This action conflicts with the current state.",
+      "too_many_requests": "Too many attempts. Please try again in a moment.",
+      "rate_limited": "You sent too many requests. Please try again in a minute.",
+      "concurrency": "This record changed while you were working on it. Please refresh the page and try again.",
+      "internal": "An unexpected error occurred.",
+      "session": {
+        "not_found": "No session found. Please log in.",
+        "revoked": "Your session has ended. Please log in again.",
+        "expired": "Your session has expired. Please log in again."
+      },
+      "auth": {
+        "invalid_credentials": "Incorrect phone number or password.",
+        "locked": "Too many failed attempts. Your account is locked for {{minutes}} minutes. If you forgot your password, you can reset it.",
+        "locked_short": "Your account is temporarily locked.",
+        "phone_registered": "An account with this number already exists. Log in or reset your password.",
+        "national_id_registered": "An account with this Turkish ID number already exists."
+      },
+      "verification": {
+        "not_found": "Verification not found. Please request a new code.",
+        "hourly_limit": "Too many codes have been sent to this number. Please try again in an hour.",
+        "resend_wait": "Please wait {{seconds}} seconds before requesting a new code.",
+        "used": "This code has already been used. Please request a new one.",
+        "expired": "The code has expired. Please request a new one.",
+        "locked": "Too many incorrect attempts. Please request a new code.",
+        "invalid_code": "Incorrect code. {{left}} attempts left.",
+        "invalid_code_last": "Incorrect code. Please request a new one.",
+        "mismatch": "This phone verification is not valid for this action.",
+        "not_verified": "Please verify your phone number first."
+      },
+      "prelaunch": {
+        "registration_closed": "The platform is preparing to launch; sign-ups aren't open yet. Join the waitlist to get in line.",
+        "apply_closed": "The platform is preparing to launch; applications aren't open yet. Join the waitlist to get in line."
+      },
+      "firm": {
+        "not_approved": "Your business account has not been approved by an admin yet."
+      },
+      "user": {
+        "underage": "Only people aged {{age}} or over can join the platform.",
+        "invalid_tax_number": "The tax number must be 10 digits.",
+        "not_firm": "Only businesses can be approved."
+      },
+      "listing": {
+        "invalid_quantity": "Total quantity must be greater than zero.",
+        "invalid_price": "Unit price must be greater than zero.",
+        "invalid_range": "Invalid per-maker range (minimum ≤ maximum ≤ total).",
+        "invalid_deadline": "The deadline must be a future date.",
+        "invalid_acceptance_days": "The acceptance period must be between 1 and 14 days.",
+        "invalid_state": "The listing is not in a valid state for this action.",
+        "has_assignments": "A listing with assigned quantities cannot be cancelled.",
+        "not_open": "The listing is not open for applications.",
+        "quantity_out_of_range": "The committed quantity must be between {{min}} and {{max}}.",
+        "insufficient_quantity": "Only {{remaining}} pieces are left in this listing.",
+        "invalid_release": "Invalid return quantity."
+      },
+      "assignment": {
+        "already_applied": "You have already applied to this listing.",
+        "demo_required": "A tracking code or photo link is required for the sample.",
+        "demo_missing": "The maker hasn't sent a sample yet.",
+        "listing_mismatch": "The listing doesn't match.",
+        "window_open": "The acceptance period hasn't ended yet.",
+        "invalid_accepted_quantity": "The accepted quantity must be between 0 and {{max}}.",
+        "reason_required": "A reason is required for partial acceptance, rejection or disputes.",
+        "invalid_transition": "This action isn't possible in the current state ($t(status.assignment.{{from}}) → $t(status.assignment.{{to}})).",
+        "invalid_state": "This action requires the status \"$t(status.assignment.{{expected}})\" (currently \"$t(status.assignment.{{current}})\").",
+        "forbidden": "You don't have permission for this assignment."
+      },
+      "payment": {
+        "contract_not_signed": "Payment can be made once both parties have signed the contract.",
+        "not_found": "No payment was found for this assignment.",
+        "invalid_amount": "Invalid payment amount.",
+        "invalid_rate": "Invalid commission rate.",
+        "already_settled": "The payment has already been settled.",
+        "invalid_quantity": "Invalid accepted quantity."
+      },
+      "rating": {
+        "not_paid": "Only completed jobs can be rated.",
+        "already_rated": "You've already rated this job.",
+        "invalid_score": "The rating must be between 1 and 5.",
+        "self": "You can't rate yourself."
+      },
+      "waitlist": {
+        "no_category": "Select at least one type of work.",
+        "invalid_hours": "Weekly hours must be between 1 and 80."
+      },
+      "lead": {
+        "invalid_quantity": "Quantity must be greater than zero.",
+        "invalid_price": "Unit price must be greater than zero."
+      },
+      "otp": {
+        "used": "This code has already been used. Please request a new one.",
+        "expired": "The code has expired. Please request a new one.",
+        "locked": "Too many incorrect attempts. Please request a new code.",
+        "invalid": "Incorrect verification code.",
+        "missing": "Please request a verification code first."
+      },
+      "contract": {
+        "already_signed": "You've already signed this contract.",
+        "already_completed": "The contract has already been signed by both parties.",
+        "not_ready": "The contract isn't ready yet.",
+        "not_found": "Contract not found.",
+        "not_party": "You're not a party to this contract."
+      },
+      "validation": {
+        "phone": "Enter a valid mobile number (e.g. 0532 123 45 67).",
+        "password_required": "Password cannot be empty.",
+        "password_min": "Password must be at least 8 characters.",
+        "password_max": "Password can be at most 128 characters.",
+        "password_letter": "Password must contain at least one letter.",
+        "password_digit": "Password must contain at least one number.",
+        "full_name_required": "Full name cannot be empty.",
+        "contact_name_required": "Contact person's name cannot be empty.",
+        "company_name_required": "Company name cannot be empty.",
+        "national_id": "Invalid Turkish ID number.",
+        "iban": "IBAN must start with TR and be 26 characters long.",
+        "tax_number": "Tax number must be 10 digits.",
+        "accept_terms": "You need to accept the terms of use.",
+        "accept_kvkk": "You need to accept the KVKK privacy notice.",
+        "city_required": "Please enter a city.",
+        "category_required": "Select at least one type of work.",
+        "category_invalid": "Invalid type of work.",
+        "weekly_hours": "Weekly hours must be between 1 and 80.",
+        "description_required": "Briefly describe the product.",
+        "quantity": "Invalid quantity.",
+        "code_format": "The code must be 6 digits."
+      }
+    },
+    "validation": {
+      "NotEmptyValidator": "{{field}} cannot be empty.",
+      "NotNullValidator": "{{field}} cannot be empty.",
+      "MaximumLengthValidator": "{{field}} can be at most {{MaxLength}} characters.",
+      "MinimumLengthValidator": "{{field}} must be at least {{MinLength}} characters.",
+      "LengthValidator": "{{field}} must be {{MinLength}}–{{MaxLength}} characters.",
+      "GreaterThanValidator": "{{field}} must be greater than {{ComparisonValue}}.",
+      "GreaterThanOrEqualValidator": "{{field}} must be at least {{ComparisonValue}}.",
+      "LessThanOrEqualValidator": "{{field}} can be at most {{ComparisonValue}}.",
+      "InclusiveBetweenValidator": "{{field}} must be between {{From}} and {{To}}.",
+      "EnumValidator": "{{field}} has an invalid selection.",
+      "RegularExpressionValidator": "{{field}} is not in a valid format."
+    },
+    "fields": {
+      "Title": "Title",
+      "Description": "Description",
+      "Category": "Category",
+      "QualityCriteria": "Quality criteria",
+      "TotalQuantity": "Total quantity",
+      "UnitPrice": "Unit price",
+      "Quantity": "Quantity",
+      "Note": "Note",
+      "Score": "Rating",
+      "Comment": "Comment",
+      "FullName": "Full name",
+      "City": "City",
+      "ShippingPayer": "Shipping payer",
+      "TrackingCode": "Tracking code",
+      "ProductDescription": "Product description",
+      "Notes": "Notes",
+      "Purpose": "Verification purpose",
+      "PhoneNumber": "Phone",
+      "CompanyName": "Company name",
+      "ContactName": "Contact name",
+      "Password": "Password",
+      "NewPassword": "New password"
+    }
+  },
+  "category": {
+    "all": "All categories",
+    "Örgü": "Knitting",
+    "Paketleme": "Packaging",
+    "Organizasyon": "Event favors",
+    "Tekstil": "Textile",
+    "Montaj": "Assembly",
+    "El sanatı": "Handicraft"
+  },
+  "status": {
+    "assignment": {
+      "Applied": "Applied",
+      "DemoRequested": "Sample requested",
+      "DemoApproved": "Sample approved",
+      "QuantityAssigned": "Quantity assigned · awaiting signature",
+      "ContractSigned": "Contract signed",
+      "Funded": "Payment secured",
+      "InProduction": "In production",
+      "Shipped": "Shipped",
+      "Accepted": "Accepted",
+      "Paid": "Paid",
+      "Rejected": "Rejected",
+      "Disputed": "Disputed",
+      "Refunded": "Refunded",
+      "Closed": "Closed"
+    },
+    "listing": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Full": "Fully assigned",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "lead": {
+      "New": "New",
+      "Contacted": "Contacted",
+      "Matched": "Distributed to makers",
+      "Completed": "Completed",
+      "Lost": "Lost"
+    }
+  },
+  "nav": {
+    "how_it_works": "How it works",
+    "listings": "Work-from-home jobs",
+    "for_firms": "For businesses",
+    "my_jobs": "My jobs",
+    "my_listings": "My listings",
+    "new_listing": "New listing",
+    "admin": "Admin",
+    "login": "Log in",
+    "logout": "Log out",
+    "register": "Sign up",
+    "pre_register": "Join the waitlist"
+  },
+  "announce": {
+    "pill": "Work from home",
+    "text": "imece is getting ready to launch. <lnk>Join the waitlist</lnk> and be the first to know when jobs open near you."
+  },
+  "firm_pending_banner": "Your business account is awaiting admin approval. You can post listings once it is approved.",
+  "footer": {
+    "tagline": "The platform that safely connects work-from-home makers with piecework production.",
+    "listings": "Listings",
+    "kvkk": "KVKK privacy notice",
+    "terms": "Terms of use",
+    "legal": "Payments are processed by a licensed payment institution. © 2026 imece"
+  },
+  "landing": {
+    "listings": {
+      "title_sample": "Work from home: sample listings",
+      "title_live": "Work from home: open jobs",
+      "subtitle_sample": "At launch, the platform will have jobs like these.",
+      "subtitle_live": "Real listings on the platform.",
+      "see_all": "See all listings →",
+      "remaining": "{{count}} pcs open",
+      "empty": "There are no open listings right now. New jobs are coming soon."
+    },
+    "hero": {
+      "eyebrow_pre": "Workshop jobs, made at home · Waitlist open",
+      "eyebrow_live": "Workshop jobs, made at home",
+      "title_line1": "Work from home,",
+      "title_line2": "get paid safely.",
+      "lead": "imece offers piecework such as knitting, packaging and wedding favors to people looking to work from home. Payment is secured before work starts, and every job comes with a contract.",
+      "cta_worker": "I want to find work",
+      "cta_firm": "I want to offer work",
+      "note_pre": "Joining the waitlist is free and commits you to nothing",
+      "note_live": "Free for makers · 18 and over",
+      "mock_category": "Knitting",
+      "mock_title": "Knitted baby booties",
+      "mock_firm": "Sample Workshop · Istanbul",
+      "mock_price": "₺18.00 / piece",
+      "mock_progress": "610 / 1000 pcs assigned",
+      "mock_paid": "₺1,980.00 payment secured",
+      "mock_signed": "Contract signed by both parties"
+    },
+    "promises": {
+      "escrow_title": "Payment held before work",
+      "escrow_body": "The money waits at a licensed payment institution. The maker is paid for the accepted quantity; the rest goes back to the business.",
+      "contract_title": "A contract for every job",
+      "contract_body": "Quantity, price, deadline and quality criteria are written into an e-signed work contract. Who approved what is on record.",
+      "dispute_title": "A referee in disputes",
+      "dispute_body": "Partial acceptance and rejection require a reason. If there is an objection, the money stays on hold and the platform decides based on the evidence."
+    },
+    "how": {
+      "title": "How does working from home with imece work?",
+      "tab_worker": "For makers",
+      "tab_firm": "For businesses",
+      "worker": [
+        {
+          "title": "Sign up for free",
+          "body": "Verify your phone and add your IBAN. Signing up and using imece is completely free."
+        },
+        {
+          "title": "Pick the right job",
+          "body": "Knitting, packaging, wedding favors… You decide how many pieces you can make."
+        },
+        {
+          "title": "Send a sample, sign the contract",
+          "body": "Once the business approves your sample, a quantity is assigned. You sign the contract on your phone with an SMS code."
+        },
+        {
+          "title": "Make, ship, get paid",
+          "body": "Your payment is secured before you start. It is transferred to you once the business accepts the batch."
+        }
+      ],
+      "firm": [
+        {
+          "title": "Post a listing",
+          "body": "Total quantity, unit price, quality criteria and deadline. Live in five minutes."
+        },
+        {
+          "title": "Review samples",
+          "body": "Approve samples from rated, identity-verified makers and distribute the quantities."
+        },
+        {
+          "title": "Secure the payment",
+          "body": "The amount is held at a licensed payment institution. You ship the materials and production begins."
+        },
+        {
+          "title": "Accept, your paperwork is ready",
+          "body": "Accept the batch fully or partially; you are refunded for the quantity you don't accept."
+        }
+      ]
+    },
+    "compare": {
+      "title": "How is this different from finding work in social media groups?",
+      "subtitle": "Today this work happens in social media groups. imece adds the trust that is missing.",
+      "col_groups": "Social media groups",
+      "col_imece": "imece",
+      "rows": [
+        {
+          "topic": "Payment",
+          "before": "Informal, no guarantee",
+          "after": "Held before work, released on acceptance"
+        },
+        {
+          "topic": "Contract",
+          "before": "None, just comment threads",
+          "after": "An e-signed work contract for every job"
+        },
+        {
+          "topic": "Quality",
+          "before": "A sample photo and a promise",
+          "after": "Sample approval, reasoned full / partial acceptance"
+        },
+        {
+          "topic": "Disputes",
+          "before": "Complain to the group admin",
+          "after": "Money stays on hold, the platform mediates"
+        },
+        {
+          "topic": "Trust",
+          "before": "A profile you don't know",
+          "after": "Identity verification, mutual ratings"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions about working from home",
+      "items": [
+        {
+          "q": "Do I pay anything as a maker?",
+          "a": "No. Signing up and using imece is free for makers. Businesses pay the platform commission."
+        },
+        {
+          "q": "When do I get paid?",
+          "a": "Before you start production, the business places the amount on hold at a payment institution. As soon as they accept the batch, the payment for the accepted quantity is transferred to your account. If the business doesn't respond in time, the batch is accepted automatically."
+        },
+        {
+          "q": "Who sends the materials?",
+          "a": "The business. Materials belong to the business and are entrusted to you. The listing states who pays for shipping."
+        },
+        {
+          "q": "What happens if my products are rejected?",
+          "a": "The business must give a reason for rejection or partial acceptance. If you object, the amount stays on hold and the platform decides based on the photos."
+        },
+        {
+          "q": "Who can join?",
+          "a": "Anyone 18 or over can join as a maker; businesses with a tax number can join as employers after admin approval."
+        },
+        {
+          "q": "Is this an employment contract?",
+          "a": "No. Every job is an independent work contract (Turkish Code of Obligations, Art. 470). You work whenever and wherever you like, and you can accept or decline any listing."
+        }
+      ]
+    },
+    "final": {
+      "title": "Start earning from home or grow your capacity today.",
+      "cta_worker": "Join as a maker",
+      "cta_firm": "Join as a business"
+    }
+  },
+  "auth": {
+    "phone": "Mobile phone",
+    "phone_placeholder": "0532 123 45 67",
+    "password": "Password",
+    "new_password": "New password",
+    "show": "Show",
+    "hide": "Hide",
+    "rules": {
+      "length": "At least 8 characters",
+      "letter": "At least one letter",
+      "digit": "At least one number"
+    },
+    "verify": {
+      "phone_hint": "We will send a 6-digit verification code to your number.",
+      "send_code": "Send code",
+      "enter_code": "Enter the 6-digit code sent to <strong>{{phone}}</strong>.",
+      "change_number": "Change number",
+      "dev_code": "Development mode: the code is shown here instead of by SMS →",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "no_code": "Didn't get the code?",
+      "resend_in": "You can request a new one in {{seconds}} seconds.",
+      "resend": "Resend code",
+      "verified": "✓ {{phone}} verified."
+    },
+    "login": {
+      "title": "Log in",
+      "expired": "Your session has expired. Please log in again.",
+      "password_reset": "Your password has been updated. You can log in with your new password.",
+      "forgot": "Forgot password",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "no_account": "Looking for work from home? <lnk>Sign up</lnk>",
+      "demo_title": "Demo accounts",
+      "demo_firm": "Business",
+      "demo_worker_1": "Maker (Ayşe)",
+      "demo_worker_2": "Maker (Fatma)",
+      "demo_admin": "Admin"
+    },
+    "register": {
+      "title": "Sign up",
+      "step_phone": "Phone verification",
+      "step_details": "Account details",
+      "kind_worker": "Home-based maker",
+      "kind_firm": "Business / workshop",
+      "kind_worker_hint": "Work from home: take on piecework and get paid safely.",
+      "kind_firm_hint": "Find extra capacity and distribute your work to verified makers. Business accounts can post listings after admin approval.",
+      "have_account": "Already have an account? <lnk>Log in</lnk>",
+      "full_name": "Full name",
+      "contact_name": "Contact person's full name",
+      "national_id": "Turkish ID number",
+      "national_id_hint": "Your ID number is not stored; only a one-way hash is kept.",
+      "birth_date": "Date of birth",
+      "birth_date_hint": "You must be 18 or over to sign up.",
+      "iban": "IBAN",
+      "iban_hint": "Your payments are sent to this account; it is stored encrypted.",
+      "company_name": "Company name",
+      "tax_number": "Tax number",
+      "city": "City",
+      "accept_terms": "I have read and accept the <lnk>terms of use</lnk>.",
+      "accept_kvkk": "I have read the <lnk>KVKK privacy notice</lnk> and consent to my personal data being processed for the purposes described in it.",
+      "submit": "Create account",
+      "submitting": "Creating account…"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "verified": "✓ {{phone}} verified. Set your new password.",
+      "sessions_note": "When your password changes, your sessions on other devices are also signed out.",
+      "submit": "Update password",
+      "back": "Back to login"
+    }
+  },
+  "listings": {
+    "sample_note": "These are <strong>sample listings</strong>; the platform will launch with jobs like these. If one interests you, <lnk>join the waitlist</lnk> and we'll let you know when a similar job opens near you.",
+    "title_sample": "Work from home: sample listings",
+    "title_live": "Work from home: open jobs",
+    "search_placeholder": "Search: booties, soap…",
+    "empty": "No open listings match these criteria.",
+    "assigned_label": "Assigned quantity",
+    "remaining_of_total": "{{remaining}} / {{total}} pcs open"
+  },
+  "listing_detail": {
+    "unit_price": "Unit pay",
+    "open_quantity": "Open quantity",
+    "per_worker": "Per maker",
+    "per_worker_value": "{{min}}–{{max}} pcs",
+    "deadline": "Deadline",
+    "shipping": "Shipping",
+    "shipping_firm": "Paid by business",
+    "shipping_worker": "Paid by maker",
+    "acceptance": "Acceptance period",
+    "acceptance_value": "{{count}} days",
+    "quality": "Quality criteria",
+    "recipe": "Pattern / instructions file",
+    "sample_title": "Interested in this work-from-home job?",
+    "sample_body": "This is a sample listing; the platform is preparing to launch. Join the waitlist and we'll be the first to tell you by SMS or WhatsApp when a job like this opens near you. It's free and commits you to nothing.",
+    "sample_cta": "Join the waitlist",
+    "apply_title": "Apply",
+    "apply_body": "After you apply, the business may ask you for a sample. Once the sample is approved, a quantity is assigned and you sign the contract with an SMS code. Payment is secured before you start production.",
+    "login_to_apply": "<lnk>Log in</lnk> to apply.",
+    "quantity": "How many pieces can you make?",
+    "estimated": "Estimated earnings: {{amount}}",
+    "note": "Note (optional)",
+    "submit": "Apply"
+  },
+  "worker": {
+    "title": "My jobs",
+    "empty": "You haven't applied to anything yet."
+  },
+  "assignment": {
+    "rating": "Rating:",
+    "late": "Late",
+    "committed": "Committed",
+    "assigned": "Assigned",
+    "unit": "Unit",
+    "deadline": "Deadline",
+    "payment": "Payment",
+    "payment_held": "{{amount}} on hold",
+    "payment_refund": "Refund: {{amount}}",
+    "payment_paid": "Paid: {{amount}}",
+    "trail": {
+      "worker_note": "Maker's note: {{note}}",
+      "demo": "Sample: {{ref}} ({{date}})",
+      "material": "Materials tracking code: {{code}}",
+      "product": "Product tracking code: {{code}}",
+      "acceptance": "Acceptance period: {{days}} days from shipping. After that it is accepted automatically.",
+      "accepted": "Accepted: {{count}} pcs",
+      "firm_note": "Business note: {{note}}",
+      "dispute": "Dispute reason: {{reason}}",
+      "resolution": "Admin decision: {{note}}"
+    },
+    "actions": {
+      "request_demo": "Request sample",
+      "reject": "Reject",
+      "reason": "Reason",
+      "approve_demo": "Approve sample",
+      "reject_demo": "Reject sample",
+      "waiting_demo": "Waiting for the maker to send a sample.",
+      "assign": "Assign quantity",
+      "fund": "Secure payment (escrow)",
+      "fund_confirm": "The amount plus the platform commission will be placed on hold on your card. Do you confirm?",
+      "ship_material": "I shipped the materials",
+      "tracking_code": "Shipment tracking code",
+      "accept_all": "Accept all ({{count}})",
+      "partial": "Partial acceptance / rejection",
+      "partial_placeholder": "Accepted quantity; reason (e.g. 180; 20 pieces have dropped stitches)",
+      "submit_demo": "I sent the sample",
+      "demo_placeholder": "Tracking code or photo link",
+      "demo_waiting_firm": "Your sample is with the business, awaiting approval.",
+      "withdraw": "Withdraw application",
+      "withdraw_confirm": "Your application will be closed.",
+      "waiting_fund": "Waiting for the business to secure the payment.",
+      "funded_waiting_material": "Payment is secured. Waiting for the business to send the materials.",
+      "ship_product": "I shipped the batch",
+      "dispute": "Open a dispute",
+      "dispute_placeholder": "Why do you object?",
+      "accept_rejection": "Accept the rejection",
+      "rate_worker": "Rate the maker",
+      "rate_firm": "Rate the business"
+    }
+  },
+  "contract": {
+    "preparing": "Preparing the contract…",
+    "title": "Job-specific work contract",
+    "read": "Read the text",
+    "hide": "Hide the text",
+    "firm": "Business: {{state}}",
+    "worker": "Maker: {{state}}",
+    "signed_at": "signed ({{date}})",
+    "waiting": "pending",
+    "request_otp": "I have read and agree — send SMS code",
+    "dev_code": "Development mode: the code is shown here instead of by SMS →",
+    "code_placeholder": "6-digit code",
+    "sign": "Sign",
+    "waiting_other": "Waiting for the other party's signature."
+  },
+  "firm": {
+    "listings": {
+      "title": "My listings",
+      "new": "New listing",
+      "empty": "You don't have any listings yet.",
+      "col_listing": "Listing",
+      "col_status": "Status",
+      "col_assigned": "Assigned / total",
+      "col_unit": "Unit",
+      "col_deadline": "Deadline"
+    },
+    "create": {
+      "title": "New listing",
+      "not_approved": "You can't create listings until your account is approved.",
+      "field_title": "Title",
+      "category": "Category",
+      "description": "Description",
+      "quality": "Quality criteria",
+      "quality_hint": "Acceptance / rejection is based on this text, and it becomes part of the contract.",
+      "total": "Total quantity",
+      "unit_price": "Unit price (TRY)",
+      "min_per_worker": "Minimum per maker",
+      "max_per_worker": "Maximum per maker",
+      "deadline": "Deadline",
+      "acceptance_days": "Acceptance period (days)",
+      "acceptance_hint": "When the period ends, the batch is accepted automatically.",
+      "shipping": "Who pays for shipping?",
+      "shipping_firm": "Business",
+      "shipping_worker": "Maker",
+      "city": "City (optional)",
+      "recipe": "Pattern / instructions link (optional)",
+      "summary": "Job value: <strong>{{amount}}</strong>. Payment is held, together with the platform commission, after each maker's contract is signed.",
+      "publish": "Publish",
+      "save_draft": "Save draft"
+    },
+    "manage": {
+      "meta": "{{status}} · {{price}} / piece · Due {{date}}",
+      "publish": "Publish",
+      "cancel": "Cancel",
+      "cancel_confirm": "The listing will be cancelled.",
+      "assigned_label": "Assigned quantity",
+      "progress": "{{assigned}} / {{total}} pcs assigned · {{remaining}} pcs open",
+      "applications": "Applications and assignments ({{count}})",
+      "empty": "No applications yet.",
+      "closed": "Closed applications ({{count}})"
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "tab_growth": "Demand dashboard",
+    "tab_operations": "Operations",
+    "pending_firms": "Businesses awaiting approval",
+    "no_pending": "No businesses awaiting approval.",
+    "col_firm": "Business",
+    "col_contact": "Contact",
+    "col_tax": "Tax no.",
+    "col_phone": "Phone",
+    "col_registered": "Registered",
+    "approve": "Approve",
+    "disputes": "Disputes",
+    "no_disputes": "No open disputes.",
+    "dispute_meta": "{{firm}} ↔ {{worker}} · {{count}} pcs · {{amount}}",
+    "firm_reason": "Business's reason:",
+    "worker_reason": "Maker's objection:",
+    "worker_wins": "Maker is right",
+    "firm_wins": "Business is right",
+    "decision_note": "Decision note"
+  },
+  "growth": {
+    "mode_on": "Waitlist mode ON: listings appear as \"samples\"; sign-ups and applications are closed.",
+    "mode_off": "Waitlist mode OFF: the platform is fully live.",
+    "kpi": {
+      "visitors": "Visitors",
+      "waitlist": "Maker waitlist sign-ups",
+      "waitlist_sub": "{{pct}} of visitors",
+      "verified": "Phone verified",
+      "verified_sub": "{{pct}} of sign-ups",
+      "capacity": "Weekly production capacity",
+      "capacity_value": "{{hours}} hours",
+      "capacity_sub": "Self-reported",
+      "leads": "Business requests",
+      "leads_sub": "{{progress}} in progress · {{completed}} completed",
+      "demand": "Requested work",
+      "demand_value": "{{quantity}} pcs",
+      "demand_sub": "≈ {{amount}}",
+      "no_price": "No price given"
+    },
+    "daily_title": "Last 14 days: daily sign-ups",
+    "daily_aria": "Daily waitlist sign-ups over the last 14 days",
+    "daily_tooltip": "{{date}}: {{waitlist}} sign-ups, {{visitors}} visitors, {{leads}} business requests",
+    "funnel_title": "Funnel by channel",
+    "funnel_hint": "The source is the <code>utm_source</code> value in the ad link. Divide ad spend by sign-ups per channel to get the cost per sign-up.",
+    "col_source": "Source",
+    "col_visitors": "Visitors",
+    "col_waitlist": "Sign-ups",
+    "col_conversion": "Conversion",
+    "col_verified": "Verified",
+    "col_leads": "Business requests",
+    "cities": "Makers: city",
+    "categories": "Makers: type of work",
+    "leads_title": "Business requests",
+    "no_leads": "No business requests yet.",
+    "lead_title": "{{company}} · {{quantity}} pcs {{category}}",
+    "lead_source": " · source: {{source}}",
+    "unit_price": "Unit price",
+    "estimated": "Estimated value",
+    "needed_by": "Needed by",
+    "note": "Note: {{note}}",
+    "last_note": "Last note: {{note}}",
+    "note_placeholder": "Note (e.g. distributed to 3 makers)",
+    "waitlist_title": "Maker waitlist",
+    "download_csv": "Download CSV",
+    "col_name": "Name",
+    "col_phone": "Phone",
+    "col_city": "City",
+    "col_categories": "Types of work",
+    "col_hours": "Hours/week",
+    "col_date": "Date",
+    "verified_badge": "verified",
+    "csv": {
+      "name": "Name",
+      "phone": "Phone",
+      "city": "City",
+      "categories": "Types of work",
+      "hours": "Hours/week",
+      "verified": "Verified",
+      "source": "Source",
+      "campaign": "Campaign",
+      "date": "Date",
+      "yes": "yes",
+      "no": "no",
+      "file_name": "waitlist"
+    }
+  },
+  "waitlist": {
+    "eyebrow": "Work from home · Waitlist",
+    "title": "Be the first to know when work-from-home jobs open",
+    "intro": "imece is preparing to launch. When a job you can do opens near you, we'll let you know by SMS or WhatsApp. Joining the waitlist is free and commits you to nothing.",
+    "full_name": "Full name",
+    "city": "City",
+    "categories": "What kind of work can you do?",
+    "hours": "How much time can you give per week?",
+    "hours_options": {
+      "5": "Less than 5 hours a week",
+      "10": "5–15 hours",
+      "20": "15–25 hours",
+      "35": "More than 25 hours"
+    },
+    "kvkk": "I have read the <lnk>KVKK privacy notice</lnk> and agree to be contacted when jobs open.",
+    "submit": "Join the waitlist",
+    "verify_title": "Last step: verify your number",
+    "verify_body": "Let's make sure your number is correct so we can reach you when jobs open.",
+    "skip": "Skip for now",
+    "thanks": "Thank you!",
+    "thanks_named": "Thank you, {{name}}!",
+    "already": "You were already on the list; we've updated your details.",
+    "received": "You're on the waitlist. We'll let you know by SMS or WhatsApp when a suitable job opens near you.",
+    "share_title": "Know anyone looking for work from home?",
+    "share_body": "The more makers there are, the sooner jobs come to your area.",
+    "share_button": "Share on WhatsApp",
+    "share_text": "Work from home: a waitlist is open for piecework like knitting and packaging, and payment is secured before you start: {{url}}"
+  },
+  "lead_form": {
+    "eyebrow": "For businesses",
+    "title": "Tell us about your work, we'll find the makers",
+    "intro": "Has an order exceeded your capacity? Describe the product and quantity; we'll distribute your work to verified makers looking for work from home, with samples, contracts, quality control and secured payment. Leaving a request is free and doesn't commit you.",
+    "company": "Company name",
+    "contact": "Contact person's full name",
+    "city": "City",
+    "category": "Type of work",
+    "select": "Select",
+    "needed_by": "How urgent is it?",
+    "description": "Product / job description",
+    "description_hint": "E.g. 0–6 month baby booties in acrylic yarn, yarn and pattern provided by us.",
+    "notes": "Notes",
+    "notes_hint": "Optional: quality expectations, shipping, samples, etc.",
+    "quantity": "Quantity",
+    "target_price": "Pay you have in mind per piece (TRY)",
+    "estimate": "Estimated job value: <strong>{{amount}}</strong>",
+    "kvkk": "I have read the <lnk>KVKK privacy notice</lnk> and agree to be contacted about my request.",
+    "submit": "Send request",
+    "done_title": "We've received your request",
+    "done_body": "We'll call you within 1 business day to go over the details. We'll find the right makers for you."
+  },
+  "legal": {
+    "version": "Version: {{version}} · Draft text",
+    "kvkk": {
+      "title": "KVKK Privacy Notice",
+      "sections": [
+        {
+          "heading": "Data controller",
+          "body": "The imece platform is the data controller under Turkish Personal Data Protection Law No. 6698 (KVKK)."
+        },
+        {
+          "heading": "Data processed",
+          "body": "Full name, mobile phone, a one-way hash of the Turkish ID number, date of birth, IBAN (encrypted), city; company name and tax number for businesses; transaction and contract approval records (time, IP address, device information)."
+        },
+        {
+          "heading": "Purpose",
+          "body": "Creating memberships, verifying identity and age, matching jobs, establishing and proving work contracts, processing payments through a licensed payment institution, and meeting legal obligations."
+        },
+        {
+          "heading": "Transfers",
+          "body": "Data is shared only as far as the job requires: with the other party (business / maker), the payment institution, SMS and shipping providers, and authorized public bodies."
+        },
+        {
+          "heading": "Retention",
+          "body": "Data is kept for the duration of membership and the applicable statutory limitation periods, then deleted or anonymized."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You can send requests under Article 11 of the KVKK to kvkk@imece.example."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "sections": [
+        {
+          "heading": "Parties and subject",
+          "body": "These terms govern the use of the imece platform between imece and the member."
+        },
+        {
+          "heading": "The platform's role",
+          "body": "imece is an intermediary service provider. Work contracts are made between the business and the maker; the platform is not a party to them."
+        },
+        {
+          "heading": "Independent work",
+          "body": "Makers do the work independently, at times and in ways they choose. They may accept or decline any listing."
+        },
+        {
+          "heading": "Fees",
+          "body": "Membership is free for makers. Businesses pay a commission on completed jobs."
+        },
+        {
+          "heading": "Prohibitions",
+          "body": "Employing anyone under 18 and posting listings involving work harmful to health are prohibited."
+        }
+      ]
+    }
+  }
+}

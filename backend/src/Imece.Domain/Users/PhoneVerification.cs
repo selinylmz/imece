@@ -67,8 +67,9 @@ public sealed class PhoneVerification : Entity
         {
             Attempts++;
             var left = maxAttempts - Attempts;
-            throw new DomainException("verification.invalid_code",
-                left > 0 ? $"Kod hatalı. {left} deneme hakkınız kaldı." : "Kod hatalı. Yeni kod isteyin.");
+            throw left > 0
+                ? new DomainException("verification.invalid_code", $"Kod hatalı. {left} deneme hakkınız kaldı.", new { left })
+                : new DomainException("verification.invalid_code_last", "Kod hatalı. Yeni kod isteyin.");
         }
 
         VerifiedAt = now;

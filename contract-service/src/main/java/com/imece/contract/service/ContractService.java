@@ -74,7 +74,7 @@ public class ContractService {
     @Transactional(readOnly = true)
     public ContractView getByAssignment(UUID assignmentId, UUID userId) {
         var contract = contracts.findByAssignmentId(assignmentId)
-                .orElseThrow(() -> new NotFoundException("Sözleşme henüz hazırlanmadı."));
+                .orElseThrow(() -> new NotFoundException("contract.not_ready", "Sözleşme henüz hazırlanmadı."));
         return ContractView.of(contract, requireParty(contract, userId));
     }
 
@@ -128,7 +128,7 @@ public class ContractService {
     }
 
     private Contract load(UUID id) {
-        return contracts.findById(id).orElseThrow(() -> new NotFoundException("Sözleşme bulunamadı."));
+        return contracts.findById(id).orElseThrow(() -> new NotFoundException("contract.not_found", "Sözleşme bulunamadı."));
     }
 
     private static Party requireParty(Contract contract, UUID userId) {
@@ -150,8 +150,15 @@ public class ContractService {
     }
 
     public static class NotFoundException extends RuntimeException {
-        public NotFoundException(String message) {
+        private final String code;
+
+        public NotFoundException(String code, String message) {
             super(message);
+            this.code = code;
+        }
+
+        public String getCode() {
+            return code;
         }
     }
 }

@@ -70,13 +70,13 @@ internal static class AuthValidationRules
 {
     public static IRuleBuilderOptions<T, string> ValidPhone<T>(this IRuleBuilder<T, string> rule) =>
         rule.Must(p => PhoneNumber.Normalize(p) is not null)
-            .WithMessage("Geçerli bir cep telefonu numarası girin (örn. 0532 123 45 67).");
+            .WithMessage("Geçerli bir cep telefonu numarası girin (örn. 0532 123 45 67).").WithErrorCode("validation.phone");
 
     /// <summary>En az 8 karakter, en az bir harf ve bir rakam.</summary>
     public static IRuleBuilderOptions<T, string> StrongPassword<T>(this IRuleBuilder<T, string> rule) =>
-        rule.NotEmpty().WithMessage("Şifre boş olamaz.")
-            .MinimumLength(8).WithMessage("Şifre en az 8 karakter olmalı.")
-            .MaximumLength(128).WithMessage("Şifre en fazla 128 karakter olabilir.")
-            .Matches(@"\p{L}").WithMessage("Şifre en az bir harf içermeli.")
-            .Matches(@"\d").WithMessage("Şifre en az bir rakam içermeli.");
+        rule.NotEmpty().WithMessage("Şifre boş olamaz.").WithErrorCode("validation.password_required")
+            .MinimumLength(8).WithMessage("Şifre en az 8 karakter olmalı.").WithErrorCode("validation.password_min")
+            .MaximumLength(128).WithMessage("Şifre en fazla 128 karakter olabilir.").WithErrorCode("validation.password_max")
+            .Matches(@"\p{L}").WithMessage("Şifre en az bir harf içermeli.").WithErrorCode("validation.password_letter")
+            .Matches(@"\d").WithMessage("Şifre en az bir rakam içermeli.").WithErrorCode("validation.password_digit");
 }
