@@ -45,6 +45,8 @@ internal sealed class FakeEscrowPaymentGateway(ILogger<FakeEscrowPaymentGateway>
 /// <summary>Geliştirme ortamında SMS'leri loglar. Üretimde Netgsm / WhatsApp Business API adaptörü kullanılır.</summary>
 internal sealed class LoggingSmsSender(ILogger<LoggingSmsSender> logger) : ISmsSender
 {
+    public bool DeliversToPhones => false;
+
     public Task SendAsync(Guid userId, string message, CancellationToken ct)
     {
         logger.LogInformation("[SMS] Kullanıcı={UserId}: {Message}", userId, message);

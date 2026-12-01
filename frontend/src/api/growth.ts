@@ -9,6 +9,8 @@ export interface Attribution {
 
 export interface PlatformConfig {
   preLaunch: boolean;
+  /** Kullanıcı SMS kodunu gerçekten alabiliyor mu? Değilse doğrulama adımları gösterilmez. */
+  smsEnabled: boolean;
   categories: string[];
 }
 

@@ -29,14 +29,22 @@ public static class PreLaunchGuard
     }
 }
 
-public sealed record PlatformConfigDto(bool PreLaunch, IReadOnlyList<string> Categories);
+/// <param name="SmsEnabled">
+/// Kullanıcı SMS kodunu gerçekten alabiliyor mu? Gerçek SMS sağlayıcısı bağlıysa ya da geliştirme ortamında kod
+/// ekranda gösteriliyorsa true. False ise ön yüz isteğe bağlı doğrulama adımlarını göstermez.
+/// </param>
+public sealed record PlatformConfigDto(bool PreLaunch, bool SmsEnabled, IReadOnlyList<string> Categories);
 
 public sealed record GetPlatformConfigQuery : IRequest<PlatformConfigDto>;
 
-public sealed class GetPlatformConfigHandler(IOptions<LaunchOptions> options) : IRequestHandler<GetPlatformConfigQuery, PlatformConfigDto>
+public sealed class GetPlatformConfigHandler(IOptions<LaunchOptions> options, IOptions<AuthOptions> auth, ISmsSender sms)
+    : IRequestHandler<GetPlatformConfigQuery, PlatformConfigDto>
 {
     public Task<PlatformConfigDto> Handle(GetPlatformConfigQuery q, CancellationToken ct) =>
-        Task.FromResult(new PlatformConfigDto(options.Value.PreLaunchMode, LaunchOptions.Categories));
+        Task.FromResult(new PlatformConfigDto(
+            options.Value.PreLaunchMode,
+            sms.DeliversToPhones || auth.Value.ExposeOtpInResponse,
+            LaunchOptions.Categories));
 }
 
 // ============ Ziyaret kaydı (dönüşüm oranı için) ============

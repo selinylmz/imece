@@ -19,7 +19,7 @@ const hourOptions = [
  * Adımlar: bilgiler → (isteğe bağlı) SMS doğrulama → teşekkür + paylaş.
  */
 export default function WaitlistPage() {
-  const { categories } = usePlatform();
+  const { categories, smsEnabled } = usePlatform();
   const [params] = useSearchParams();
   const preselected = params.get('kategori');
 
@@ -52,7 +52,8 @@ export default function WaitlistPage() {
         attribution: getAttribution(),
       });
       setJoined(r);
-      setStep(r.phoneVerified ? 'done' : 'verify');
+      // SMS sağlayıcısı yoksa doğrulama adımı atlanır; ön kayıt yine de tamamdır.
+      setStep(r.phoneVerified || !smsEnabled ? 'done' : 'verify');
     } catch (err) {
       setError(err);
     } finally {
@@ -67,7 +68,7 @@ export default function WaitlistPage() {
       <span className="eyebrow-inline">Ön kayıt</span>
       <h1>İş açıldığında ilk sen haber al</h1>
       <p className="muted">
-        imece açılış hazırlığında. Bölgende senin yapabileceğin bir iş açıldığında sana SMS ile haber vereceğiz. Ön kayıt
+        imece açılış hazırlığında. Bölgende senin yapabileceğin bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz. Ön kayıt
         ücretsizdir ve seni hiçbir şeye bağlamaz.
       </p>
 
@@ -158,7 +159,7 @@ function ThankYou({ firstName, alreadyJoined }: { firstName: string; alreadyJoin
       <p>
         {alreadyJoined
           ? 'Zaten listedeydin; bilgilerini güncelledik.'
-          : 'Ön kaydın alındı. Bölgende uygun bir iş açıldığında sana SMS ile haber vereceğiz.'}
+          : 'Ön kaydın alındı. Bölgende uygun bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz.'}
       </p>
       <div className="card">
         <strong>Çevrende evden iş arayan var mı?</strong>

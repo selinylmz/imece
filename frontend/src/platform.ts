@@ -9,6 +9,7 @@ export function usePlatform() {
   return {
     loading: q.isPending,
     preLaunch: q.data?.preLaunch ?? false,
+    smsEnabled: q.data?.smsEnabled ?? false,
     categories: q.data?.categories ?? fallbackCategories,
   };
 }

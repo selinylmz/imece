@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { growthApi, type FirmLeadRow, type LeadStatus, type WaitlistRow } from '../api/growth';
 import { formatDate, formatMoney } from '../format';
+import { usePlatform } from '../platform';
 import { ErrorBox } from './ui';
 
 const leadStatusLabel: Record<LeadStatus, string> = {
@@ -21,6 +22,7 @@ export default function GrowthDashboard() {
   const summary = useQuery({ queryKey: ['growth-summary'], queryFn: growthApi.summary });
   const leads = useQuery({ queryKey: ['growth-leads'], queryFn: growthApi.leads });
   const waitlist = useQuery({ queryKey: ['growth-waitlist'], queryFn: growthApi.waitlist });
+  const { smsEnabled } = usePlatform();
 
   if (summary.isPending) return <p className="muted">Yükleniyor…</p>;
   if (summary.isError) return <ErrorBox error={summary.error} />;
@@ -37,11 +39,13 @@ export default function GrowthDashboard() {
       <section className="kpis">
         <Kpi label="Ziyaretçi" value={s.visitors} />
         <Kpi label="Üretici ön kaydı" value={s.waitlistTotal} sub={`Ziyaretçinin ${pct(s.waitlistTotal, s.visitors)}'i`} />
-        <Kpi
-          label="Telefonunu doğrulayan"
-          value={s.waitlistVerified}
-          sub={`Ön kaydın ${pct(s.waitlistVerified, s.waitlistTotal)}'i`}
-        />
+        {smsEnabled && (
+          <Kpi
+            label="Telefonunu doğrulayan"
+            value={s.waitlistVerified}
+            sub={`Ön kaydın ${pct(s.waitlistVerified, s.waitlistTotal)}'i`}
+          />
+        )}
         <Kpi label="Haftalık üretim kapasitesi" value={`${s.weeklyHoursTotal.toLocaleString('tr-TR')} saat`} sub="Beyan edilen" />
         <Kpi label="Firma talebi" value={s.leadsTotal} sub={`${s.leadsInProgress} süreçte · ${s.leadsCompleted} tamamlandı`} />
         <Kpi

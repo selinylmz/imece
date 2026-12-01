@@ -75,6 +75,9 @@ public interface IPaymentGateway
 
 public interface ISmsSender
 {
+    /// <summary>Mesajlar gerçekten telefona gidiyor mu? (Sadece loglayan geliştirme adaptörü için false.)</summary>
+    bool DeliversToPhones { get; }
+
     /// <summary>Kayıtlı kullanıcıya bildirim.</summary>
     Task SendAsync(Guid userId, string message, CancellationToken ct);
 

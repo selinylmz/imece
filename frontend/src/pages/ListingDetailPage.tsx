@@ -97,7 +97,7 @@ export default function ListingDetailPage() {
           <h2>Bu tür işler ilgini çekiyor mu?</h2>
           <p className="muted small">
             Bu bir örnek ilandır; platform açılış hazırlığında. Ön kayıt olursan bölgende bu tür bir iş açıldığında sana
-            SMS ile ilk biz haber veririz. Ücretsizdir, seni hiçbir şeye bağlamaz.
+            SMS veya WhatsApp ile ilk biz haber veririz. Ücretsizdir, seni hiçbir şeye bağlamaz.
           </p>
           <Link
             className="button"
