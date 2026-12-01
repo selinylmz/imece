@@ -36,6 +36,9 @@ services:
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=imece;Username=imece;Password=imece_dev_pw;GSS Encryption Mode=Disable
       RabbitMq__Host: rabbitmq
       Jwt__Secret: ${JWT_SECRET:-imece-dev-only-secret-change-me-0123456789abcdef}
+      # true: ön kayıt modu (ilanlar "örnek", başvuru ve üyelik kapalı). Tam akışı denemek için:
+      #   PowerShell: $env:PRELAUNCH='false'; docker compose up -d api
+      Launch__PreLaunchMode: ${PRELAUNCH:-true}
     ports:
       - "5080:8080"
     depends_on:

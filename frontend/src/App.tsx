@@ -15,6 +15,8 @@ import AdminPage from './pages/AdminPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LegalPage from './pages/LegalPage';
 import LandingPage from './pages/LandingPage';
+import WaitlistPage from './pages/WaitlistPage';
+import FirmLeadPage from './pages/FirmLeadPage';
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="giris" element={<LoginPage />} />
         <Route path="kayit" element={<RegisterPage />} />
         <Route path="sifremi-unuttum" element={<ForgotPasswordPage />} />
+        <Route path="on-kayit" element={<WaitlistPage />} />
+        <Route path="firma-talep" element={<FirmLeadPage />} />
         <Route path="kvkk" element={<LegalPage doc="kvkk" />} />
         <Route path="kullanim-sozlesmesi" element={<LegalPage doc="terms" />} />
         <Route path="ilanlar" element={<ListingsPage />} />

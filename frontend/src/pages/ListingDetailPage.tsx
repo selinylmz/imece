@@ -5,12 +5,14 @@ import { listingApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBox, Field, Stars } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
+import { usePlatform } from '../platform';
 
 export default function ListingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
   const listing = useQuery({ queryKey: ['listing', id], queryFn: () => listingApi.get(id!) });
+  const { preLaunch } = usePlatform();
 
   const [quantity, setQuantity] = useState(0);
   const [note, setNote] = useState('');
@@ -42,7 +44,8 @@ export default function ListingDetailPage() {
         <span className="tag">{l.category}</span>
         <h1>{l.title}</h1>
         <p className="muted">
-          {l.firmName} · <Stars value={l.firmRating} /> {l.city && `· ${l.city}`}
+          {preLaunch ? 'Örnek firma' : l.firmName} · <Stars value={preLaunch ? null : l.firmRating} />{' '}
+          {l.city && `· ${l.city}`}
         </p>
         <p>{l.description}</p>
 
@@ -88,6 +91,22 @@ export default function ListingDetailPage() {
         )}
       </section>
 
+      {preLaunch ? (
+        <aside className="card">
+          <span className="tag sample">Örnek ilan</span>
+          <h2>Bu tür işler ilgini çekiyor mu?</h2>
+          <p className="muted small">
+            Bu bir örnek ilandır; platform açılış hazırlığında. Ön kayıt olursan bölgende bu tür bir iş açıldığında sana
+            SMS ile ilk biz haber veririz. Ücretsizdir, seni hiçbir şeye bağlamaz.
+          </p>
+          <Link
+            className="button"
+            to={`/on-kayit?ilan=${l.id}&kategori=${encodeURIComponent(l.category)}`}
+          >
+            Ön kayıt ol
+          </Link>
+        </aside>
+      ) : (
       <aside className="card">
         <h2>Başvur</h2>
         <p className="muted small">
@@ -119,6 +138,7 @@ export default function ListingDetailPage() {
           </form>
         )}
       </aside>
+      )}
     </div>
   );
 }

@@ -1,7 +1,9 @@
 using FluentValidation;
 using Imece.Application.Abstractions;
 using Imece.Application.Common;
+using Imece.Application.Features.Growth;
 using Imece.Domain.Users;
+using Microsoft.Extensions.Options;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,12 +51,13 @@ public sealed class RegisterFirmValidator : AbstractValidator<RegisterFirmComman
 
 public sealed class RegisterHandlers(
     IAppDbContext db, IPasswordHasher hasher, ISensitiveDataProtector protector, IClock clock,
-    IRequestInfo request, SessionIssuer sessions) :
+    IRequestInfo request, SessionIssuer sessions, IOptions<LaunchOptions> launch) :
     IRequestHandler<RegisterWorkerCommand, AuthResult>,
     IRequestHandler<RegisterFirmCommand, AuthResult>
 {
     public async Task<AuthResult> Handle(RegisterWorkerCommand cmd, CancellationToken ct)
     {
+        PreLaunchGuard.EnsureOpen(launch, "üyelik");
         var phone = await ConsumeVerification(cmd.VerificationId, cmd.PhoneNumber, ct);
 
         var nationalIdHash = protector.Hash(cmd.NationalId);
@@ -70,6 +73,7 @@ public sealed class RegisterHandlers(
 
     public async Task<AuthResult> Handle(RegisterFirmCommand cmd, CancellationToken ct)
     {
+        PreLaunchGuard.EnsureOpen(launch, "üyelik");
         var phone = await ConsumeVerification(cmd.VerificationId, cmd.PhoneNumber, ct);
         var user = User.RegisterFirm(phone, cmd.FullName.Trim(), cmd.CompanyName.Trim(), cmd.TaxNumber, cmd.City);
         return await Complete(user, cmd.Password, ct);

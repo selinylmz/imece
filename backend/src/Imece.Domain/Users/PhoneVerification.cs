@@ -7,7 +7,8 @@ namespace Imece.Domain.Users;
 public enum VerificationPurpose
 {
     Registration = 1,
-    PasswordReset = 2
+    PasswordReset = 2,
+    Waitlist = 3
 }
 
 /// <summary>

@@ -121,10 +121,12 @@ public sealed class ShipProductValidator : AbstractValidator<ShipProductCommand>
 
 // ============ Handler'lar ============
 
-public sealed class ApplyToListingHandler(IAppDbContext db, ICurrentUser current) : IRequestHandler<ApplyToListingCommand, Guid>
+public sealed class ApplyToListingHandler(IAppDbContext db, ICurrentUser current,
+    IOptions<Growth.LaunchOptions> launch) : IRequestHandler<ApplyToListingCommand, Guid>
 {
     public async Task<Guid> Handle(ApplyToListingCommand c, CancellationToken ct)
     {
+        Growth.PreLaunchGuard.EnsureOpen(launch, "ilanlara başvuru");
         var listing = await db.Listings.FindAsync([c.ListingId], ct) ?? throw new NotFoundException("İlan", c.ListingId);
 
         var hasActive = await db.Assignments.AnyAsync(a => a.ListingId == c.ListingId && a.WorkerId == current.UserId

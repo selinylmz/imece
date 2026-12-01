@@ -16,7 +16,7 @@ export interface AuthResponse {
   user: User;
 }
 
-export type VerificationPurpose = 'Registration' | 'PasswordReset';
+export type VerificationPurpose = 'Registration' | 'PasswordReset' | 'Waitlist';
 
 export interface SendCodeResponse {
   verificationId: string;

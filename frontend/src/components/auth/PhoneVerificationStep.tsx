@@ -18,11 +18,14 @@ export interface VerifiedPhone {
 export default function PhoneVerificationStep({
   purpose,
   onVerified,
+  initialPhone = '',
 }: {
   purpose: VerificationPurpose;
   onVerified: (v: VerifiedPhone) => void;
+  /** Numara önceki adımda alındıysa tekrar sorulmaz. */
+  initialPhone?: string;
 }) {
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(initialPhone);
   const [sent, setSent] = useState<SendCodeResponse | null>(null);
   const [code, setCode] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(0);

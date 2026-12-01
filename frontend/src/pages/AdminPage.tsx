@@ -1,16 +1,39 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/endpoints';
+import GrowthDashboard from '../components/GrowthDashboard';
 import { ActionButton, ErrorBox, InlineAction } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
 
+type Tab = 'growth' | 'operations';
+
 export default function AdminPage() {
+  const [tab, setTab] = useState<Tab>('growth');
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>Yönetim</h1>
+        <div className="switch-plain" role="tablist">
+          <button role="tab" aria-selected={tab === 'growth'} onClick={() => setTab('growth')}>
+            Talep paneli
+          </button>
+          <button role="tab" aria-selected={tab === 'operations'} onClick={() => setTab('operations')}>
+            Operasyon
+          </button>
+        </div>
+      </div>
+      {tab === 'growth' ? <GrowthDashboard /> : <Operations />}
+    </>
+  );
+}
+
+function Operations() {
   const firms = useQuery({ queryKey: ['pending-firms'], queryFn: adminApi.pendingFirms });
   const disputes = useQuery({ queryKey: ['disputes'], queryFn: adminApi.disputes });
 
   return (
     <>
-      <h1>Yönetim</h1>
-
       <section>
         <h2>Onay bekleyen firmalar</h2>
         <ErrorBox error={firms.error} />

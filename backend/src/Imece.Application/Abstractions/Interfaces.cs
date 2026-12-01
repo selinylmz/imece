@@ -17,6 +17,9 @@ public interface IAppDbContext
     DbSet<PhoneVerification> PhoneVerifications { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<UserConsent> UserConsents { get; }
+    DbSet<Domain.Growth.WaitlistEntry> WaitlistEntries { get; }
+    DbSet<Domain.Growth.FirmLead> FirmLeads { get; }
+    DbSet<Domain.Growth.LandingVisit> LandingVisits { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

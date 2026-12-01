@@ -63,7 +63,7 @@ public sealed class SendPhoneCodeHandler(IAppDbContext db, ISmsSender sms, ISens
 
         // Şifre sıfırlamada numara kayıtlı değilse SMS gönderilmez ama yanıt aynıdır:
         // böylece kötü niyetli biri "bu numara sistemde var mı?" sorusunu cevaplayamaz.
-        if (cmd.Purpose == VerificationPurpose.Registration || userExists)
+        if (cmd.Purpose != VerificationPurpose.PasswordReset || userExists)
             await sms.SendToPhoneAsync(phone, $"imece doğrulama kodunuz: {code}. Bu kodu kimseyle paylaşmayın.", ct);
 
         return new SendPhoneCodeResponse(verification.Id, PhoneNumber.Mask(phone), verification.ExpiresAt,

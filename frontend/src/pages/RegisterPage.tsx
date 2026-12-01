@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { isStrongPassword, PasswordChecklist, PasswordInput } from '../components/auth/AuthInputs';
 import PhoneVerificationStep, { type VerifiedPhone } from '../components/auth/PhoneVerificationStep';
 import { ErrorBox, Field } from '../components/ui';
+import { usePlatform } from '../platform';
 
 type Kind = 'worker' | 'firm';
 
@@ -21,8 +22,11 @@ export default function RegisterPage() {
   const [params] = useSearchParams();
   const [kind, setKind] = useState<Kind>(params.get('tur') === 'firma' ? 'firm' : 'worker');
   const [verified, setVerified] = useState<VerifiedPhone | null>(null);
+  const { preLaunch } = usePlatform();
 
   if (user) return <Navigate to="/" replace />;
+  // Ön kayıt döneminde üyelik kapalıdır; ziyaretçi doğru forma yönlendirilir.
+  if (preLaunch) return <Navigate to={kind === 'firm' ? '/firma-talep' : '/on-kayit'} replace />;
 
   return (
     <div className="narrow">

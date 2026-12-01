@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { usePlatform } from '../platform';
 
 export default function Layout() {
   const { user, signOut } = useAuth();
@@ -7,16 +8,23 @@ export default function Layout() {
   const location = useLocation();
   // Landing sayfası kendi tam genişlikteki bölümlerini çizer; diğer sayfalar ortalanmış içerik kutusunda.
   const isLanding = location.pathname === '/' && !user;
+  const { preLaunch } = usePlatform();
 
   return (
     <div className="shell">
+      {preLaunch && !user && (
+        <div className="announce">
+          imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
+        </div>
+      )}
       <header className="topbar">
         <NavLink to="/" className="brand">
           imece
         </NavLink>
         <nav>
           {!user && <a href="/#nasil-calisir">Nasıl çalışır</a>}
-          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">İlanlar</NavLink>}
+          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">{preLaunch ? 'Örnek ilanlar' : 'İlanlar'}</NavLink>}
+          {!user && preLaunch && <NavLink to="/firma-talep">Firmalar için</NavLink>}
           {user?.role === 'Worker' && <NavLink to="/islerim">İşlerim</NavLink>}
           {user?.role === 'Firm' && <NavLink to="/firma/ilanlar">İlanlarım</NavLink>}
           {user?.role === 'Firm' && <NavLink to="/firma/ilanlar/yeni">Yeni ilan</NavLink>}
@@ -42,8 +50,8 @@ export default function Layout() {
           ) : (
             <>
               <NavLink to="/giris">Giriş</NavLink>
-              <NavLink to="/kayit" className="button small">
-                Kayıt ol
+              <NavLink to={preLaunch ? '/on-kayit' : '/kayit'} className="button small">
+                {preLaunch ? 'Ön kayıt ol' : 'Kayıt ol'}
               </NavLink>
             </>
           )}

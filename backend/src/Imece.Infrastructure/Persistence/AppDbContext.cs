@@ -27,6 +27,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IPublis
     public DbSet<PhoneVerification> PhoneVerifications => Set<PhoneVerification>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserConsent> UserConsents => Set<UserConsent>();
+    public DbSet<Domain.Growth.WaitlistEntry> WaitlistEntries => Set<Domain.Growth.WaitlistEntry>();
+    public DbSet<Domain.Growth.FirmLead> FirmLeads => Set<Domain.Growth.FirmLead>();
+    public DbSet<Domain.Growth.LandingVisit> LandingVisits => Set<Domain.Growth.LandingVisit>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

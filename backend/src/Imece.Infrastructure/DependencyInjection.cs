@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.Configure<RabbitMqOptions>(config.GetSection(RabbitMqOptions.Section));
         services.Configure<PaymentOptions>(config.GetSection(PaymentOptions.Section));
         services.Configure<AuthOptions>(config.GetSection(AuthOptions.Section));
+        services.Configure<Application.Features.Growth.LaunchOptions>(config.GetSection(Application.Features.Growth.LaunchOptions.Section));
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();

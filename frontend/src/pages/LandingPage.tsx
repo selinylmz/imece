@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { listingApi } from '../api/endpoints';
 import { formatDate, formatMoney } from '../format';
+import { usePlatform } from '../platform';
 import './landing.css';
 
 type Audience = 'worker' | 'firm';
@@ -57,6 +58,10 @@ const faqs = [
 export default function LandingPage() {
   const [audience, setAudience] = useState<Audience>('worker');
   const listings = useQuery({ queryKey: ['landing-listings'], queryFn: () => listingApi.search({}) });
+  const { preLaunch } = usePlatform();
+  // Ön kayıt döneminde butonlar gerçek kayıt yerine ön kayıt ve firma talep formuna gider.
+  const workerCta = preLaunch ? '/on-kayit' : '/kayit?tur=uretici';
+  const firmCta = preLaunch ? '/firma-talep' : '/kayit?tur=firma';
 
   return (
     <div className="landing">
@@ -64,7 +69,7 @@ export default function LandingPage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <span className="eyebrow">Parça başı üretimin güvenli adresi</span>
+            <span className="eyebrow">{preLaunch ? 'Çok yakında · Ön kayıt açık' : 'Parça başı üretimin güvenli adresi'}</span>
             <h1>
               Atölyenin işi, evdeki emek.
               <br />
@@ -75,21 +80,21 @@ export default function LandingPage() {
               işten önce güvenceye alınır, her iş sözleşmeyle yapılır.
             </p>
             <div className="cta-row">
-              <Link to="/kayit?tur=uretici" className="button big">
+              <Link to={workerCta} className="button big">
                 İş almak istiyorum
               </Link>
-              <Link to="/kayit?tur=firma" className="button big secondary">
+              <Link to={firmCta} className="button big secondary">
                 İş vermek istiyorum
               </Link>
             </div>
-            <p className="muted small">Üretici üyeliği ücretsizdir · 18 yaş ve üzeri</p>
+            <p className="muted small">{preLaunch ? 'Ön kayıt ücretsizdir ve sizi hiçbir şeye bağlamaz' : 'Üretici üyeliği ücretsizdir · 18 yaş ve üzeri'}</p>
           </div>
 
           <div className="hero-visual" aria-hidden="true">
             <div className="mock listing-mock">
               <span className="tag">Örgü</span>
               <strong>Örgü bebek patiği</strong>
-              <span className="muted small">Demir Tekstil Atölyesi · ★ 4.8</span>
+              <span className="muted small">Örnek Atölye · İstanbul</span>
               <div className="mock-price">18,00 ₺ / adet</div>
               <div className="progress">
                 <span style={{ width: '61%' }} />
@@ -153,8 +158,8 @@ export default function LandingPage() {
       <section className="wrap">
         <div className="section-head">
           <div>
-            <h2>Şu an açık işler</h2>
-            <p className="muted">Platformdaki gerçek ilanlar.</p>
+            <h2>{preLaunch ? 'Örnek ilanlar' : 'Şu an açık işler'}</h2>
+            <p className="muted">{preLaunch ? 'Açılışta platformda bunlara benzer işler olacak.' : 'Platformdaki gerçek ilanlar.'}</p>
           </div>
           <Link to="/ilanlar">Tüm ilanları gör →</Link>
         </div>
@@ -170,8 +175,9 @@ export default function LandingPage() {
           {listings.data?.slice(0, 3).map((l) => (
             <Link key={l.id} to={`/ilanlar/${l.id}`} className="card listing">
               <span className="tag">{l.category}</span>
+              {preLaunch && <span className="tag sample">Örnek ilan</span>}
               <h3>{l.title}</h3>
-              <p className="muted small">{l.firmName}</p>
+              <p className="muted small">{preLaunch ? 'Örnek firma' : l.firmName}</p>
               <div className="price">{formatMoney(l.unitPrice)} / adet</div>
               <div className="progress">
                 <span style={{ width: `${(l.assignedQuantity / l.totalQuantity) * 100}%` }} />
@@ -223,10 +229,10 @@ export default function LandingPage() {
         <div className="wrap">
           <h2>Evden kazanmaya ya da kapasiteni büyütmeye bugün başla.</h2>
           <div className="cta-row center">
-            <Link to="/kayit?tur=uretici" className="button big light">
+            <Link to={workerCta} className="button big light">
               Üretici olarak katıl
             </Link>
-            <Link to="/kayit?tur=firma" className="button big outline-light">
+            <Link to={firmCta} className="button big outline-light">
               Firma olarak katıl
             </Link>
           </div>
