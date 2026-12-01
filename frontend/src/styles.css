@@ -167,6 +167,7 @@ details summary { cursor: pointer; color: var(--primary); }
 /* ---- Ön kayıt dönemi ---- */
 .announce { background: var(--primary); color: #fff; text-align: center; font-size: 0.9rem; padding: 0.5rem 1rem; }
 .announce a { color: #fff; font-weight: 600; }
+.announce-pill { display: inline-block; background: #e0a030; color: #2b2420; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.15rem 0.6rem; border-radius: 999px; margin-right: 0.6rem; vertical-align: 1px; }
 .tag.sample { background: #fbefd6; color: #7a5410; margin-left: 0.35rem; }
 .sample-note { margin-bottom: 1.25rem; }
 .eyebrow-inline { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8e3f1e; margin-bottom: 0.4rem; }

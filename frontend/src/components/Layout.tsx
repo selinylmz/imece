@@ -14,7 +14,8 @@ export default function Layout() {
     <div className="shell">
       {preLaunch && !user && (
         <div className="announce">
-          Evde iş imkanı arıyorsan: imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
+          <span className="announce-pill">Evde iş imkanı</span>
+          imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
         </div>
       )}
       <header className="topbar">
