@@ -125,6 +125,7 @@ backend/
   tests/Imece.Domain.Tests   xUnit
 contract-service/            Spring Boot: sözleşme, OTP, imza kanıtı, Flyway migration
 frontend/                    React SPA, nginx ile servis edilir
+  src/i18n/locales/tr.json   Arayüzdeki bütün metinler (react-i18next). Yeni dil = yeni json dosyası
 docs/                        İş analizi bağlantısı
 ```
 

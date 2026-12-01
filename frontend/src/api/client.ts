@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { AuthResponse } from './types';
+import i18n from '../i18n';
 
 /**
  * Oturum modeli
@@ -82,7 +83,7 @@ export function errorMessage(error: unknown): string {
     const problem = error.response?.data as ProblemDetails | undefined;
     if (problem?.errors) return Object.values(problem.errors).flat().join(' ');
     if (problem?.title) return problem.title;
-    if (!error.response) return 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.';
+    if (!error.response) return i18n.t('errors.network');
   }
-  return 'Beklenmeyen bir hata oluştu.';
+  return i18n.t('errors.unexpected');
 }

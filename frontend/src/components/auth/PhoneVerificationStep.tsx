@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { authApi } from '../../api/endpoints';
 import type { SendCodeResponse, VerificationPurpose } from '../../api/types';
 import { ErrorBox, Field } from '../ui';
@@ -10,7 +11,7 @@ export interface VerifiedPhone {
 }
 
 /**
- * Kayıt ve şifre sıfırlamada ortak iki adım:
+ * Kayıt, şifre sıfırlama ve ön kayıtta ortak iki adım:
  *   1) numarayı al → SMS kodu gönder
  *   2) 6 haneli kodu al → doğrula
  * Başarılı olunca üst bileşene verificationId verir; sonraki istek (kayıt / yeni şifre) bunu kullanır.
@@ -25,6 +26,7 @@ export default function PhoneVerificationStep({
   /** Numara önceki adımda alındıysa tekrar sorulmaz. */
   initialPhone?: string;
 }) {
+  const { t } = useTranslation();
   const [phone, setPhone] = useState(initialPhone);
   const [sent, setSent] = useState<SendCodeResponse | null>(null);
   const [code, setCode] = useState('');
@@ -35,8 +37,8 @@ export default function PhoneVerificationStep({
   // "Tekrar gönder" için geri sayım
   useEffect(() => {
     if (secondsLeft <= 0) return;
-    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [secondsLeft]);
 
   async function sendCode() {
@@ -78,11 +80,11 @@ export default function PhoneVerificationStep({
           sendCode();
         }}
       >
-        <Field label="Cep telefonu" hint="Numaranıza 6 haneli bir doğrulama kodu göndereceğiz.">
+        <Field label={t('auth.phone')} hint={t('auth.verify.phone_hint')}>
           <PhoneInput value={phone} onChange={setPhone} autoFocus />
         </Field>
         <ErrorBox error={error} />
-        <button disabled={busy || !isValidPhone(phone)}>{busy ? 'Gönderiliyor…' : 'Kod gönder'}</button>
+        <button disabled={busy || !isValidPhone(phone)}>{busy ? t('common.sending') : t('auth.verify.send_code')}</button>
       </form>
     );
   }
@@ -90,14 +92,14 @@ export default function PhoneVerificationStep({
   return (
     <form className="form" onSubmit={verify}>
       <p>
-        <strong>0{sent.maskedPhone}</strong> numarasına gönderilen 6 haneli kodu girin.{' '}
+        <Trans i18nKey="auth.verify.enter_code" values={{ phone: `0${sent.maskedPhone}` }} components={{ strong: <strong /> }} />{' '}
         <button type="button" className="link" onClick={() => setSent(null)}>
-          Numarayı değiştir
+          {t('auth.verify.change_number')}
         </button>
       </p>
       {sent.devCode && (
         <p className="hint">
-          Geliştirme modu: SMS yerine kod burada gösteriliyor → <code>{sent.devCode}</code>
+          {t('auth.verify.dev_code')} <code>{sent.devCode}</code>
         </p>
       )}
       <input
@@ -111,14 +113,14 @@ export default function PhoneVerificationStep({
         onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
       />
       <ErrorBox error={error} />
-      <button disabled={busy || code.length !== 6}>{busy ? 'Doğrulanıyor…' : 'Doğrula'}</button>
+      <button disabled={busy || code.length !== 6}>{busy ? t('auth.verify.verifying') : t('auth.verify.verify')}</button>
       <p className="muted small">
-        Kod gelmedi mi?{' '}
+        {t('auth.verify.no_code')}{' '}
         {secondsLeft > 0 ? (
-          `${secondsLeft} saniye sonra tekrar isteyebilirsiniz.`
+          t('auth.verify.resend_in', { seconds: secondsLeft })
         ) : (
           <button type="button" className="link" onClick={sendCode} disabled={busy}>
-            Kodu tekrar gönder
+            {t('auth.verify.resend')}
           </button>
         )}
       </p>

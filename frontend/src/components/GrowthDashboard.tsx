@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { growthApi, type FirmLeadRow, type LeadStatus, type WaitlistRow } from '../api/growth';
-import { formatDate, formatMoney } from '../format';
+import { formatDate, formatMoney, formatNumber } from '../format';
+import { locale } from '../i18n';
 import { usePlatform } from '../platform';
 import { ErrorBox } from './ui';
 
-const leadStatusLabel: Record<LeadStatus, string> = {
-  New: 'Yeni',
-  Contacted: 'Görüşüldü',
-  Matched: 'Üreticilere dağıtıldı',
-  Completed: 'Tamamlandı',
-  Lost: 'Kaybedildi',
-};
+const leadStatuses: LeadStatus[] = ['New', 'Contacted', 'Matched', 'Completed', 'Lost'];
 
 const pct = (part: number, whole: number) => (whole > 0 ? `%${Math.round((part / whole) * 100)}` : '–');
 
@@ -19,62 +16,71 @@ const pct = (part: number, whole: number) => (whole > 0 ? `%${Math.round((part /
  * Ön kayıt döneminin karar ekranı: talep var mı, hangi kanal ucuza getiriyor, firmalar gerçekten iş veriyor mu?
  */
 export default function GrowthDashboard() {
+  const { t } = useTranslation();
   const summary = useQuery({ queryKey: ['growth-summary'], queryFn: growthApi.summary });
   const leads = useQuery({ queryKey: ['growth-leads'], queryFn: growthApi.leads });
   const waitlist = useQuery({ queryKey: ['growth-waitlist'], queryFn: growthApi.waitlist });
   const { smsEnabled } = usePlatform();
 
-  if (summary.isPending) return <p className="muted">Yükleniyor…</p>;
+  if (summary.isPending) return <p className="muted">{t('common.loading')}</p>;
   if (summary.isError) return <ErrorBox error={summary.error} />;
   const s = summary.data;
+  const g = (key: string, opts: Record<string, unknown> = {}) => t(`growth.${key}`, opts);
 
   return (
     <div className="growth">
-      <div className={s.preLaunch ? 'hint' : 'banner'}>
-        {s.preLaunch
-          ? 'Ön kayıt modu AÇIK: ilanlar "örnek" olarak görünüyor; üyelik ve başvuru kapalı.'
-          : 'Ön kayıt modu KAPALI: platform tam çalışıyor.'}
-      </div>
+      <div className={s.preLaunch ? 'hint' : 'banner'}>{s.preLaunch ? g('mode_on') : g('mode_off')}</div>
 
       <section className="kpis">
-        <Kpi label="Ziyaretçi" value={s.visitors} />
-        <Kpi label="Üretici ön kaydı" value={s.waitlistTotal} sub={`Ziyaretçinin ${pct(s.waitlistTotal, s.visitors)}'i`} />
+        <Kpi label={g('kpi.visitors')} value={s.visitors} />
+        <Kpi
+          label={g('kpi.waitlist')}
+          value={s.waitlistTotal}
+          sub={g('kpi.waitlist_sub', { pct: pct(s.waitlistTotal, s.visitors) })}
+        />
         {smsEnabled && (
           <Kpi
-            label="Telefonunu doğrulayan"
+            label={g('kpi.verified')}
             value={s.waitlistVerified}
-            sub={`Ön kaydın ${pct(s.waitlistVerified, s.waitlistTotal)}'i`}
+            sub={g('kpi.verified_sub', { pct: pct(s.waitlistVerified, s.waitlistTotal) })}
           />
         )}
-        <Kpi label="Haftalık üretim kapasitesi" value={`${s.weeklyHoursTotal.toLocaleString('tr-TR')} saat`} sub="Beyan edilen" />
-        <Kpi label="Firma talebi" value={s.leadsTotal} sub={`${s.leadsInProgress} süreçte · ${s.leadsCompleted} tamamlandı`} />
         <Kpi
-          label="Talep edilen iş"
-          value={`${s.leadQuantityTotal.toLocaleString('tr-TR')} adet`}
-          sub={s.leadValueTotal > 0 ? `≈ ${formatMoney(s.leadValueTotal)}` : 'Fiyat belirtilmedi'}
+          label={g('kpi.capacity')}
+          value={g('kpi.capacity_value', { hours: formatNumber(s.weeklyHoursTotal) })}
+          sub={g('kpi.capacity_sub')}
+        />
+        <Kpi
+          label={g('kpi.leads')}
+          value={s.leadsTotal}
+          sub={g('kpi.leads_sub', { progress: s.leadsInProgress, completed: s.leadsCompleted })}
+        />
+        <Kpi
+          label={g('kpi.demand')}
+          value={g('kpi.demand_value', { quantity: formatNumber(s.leadQuantityTotal) })}
+          sub={s.leadValueTotal > 0 ? g('kpi.demand_sub', { amount: formatMoney(s.leadValueTotal) }) : g('kpi.no_price')}
         />
       </section>
 
       <section className="card">
-        <h3>Son 14 gün: günlük ön kayıt</h3>
-        <DailyBars daily={s.daily} />
+        <h3>{g('daily_title')}</h3>
+        <DailyBars daily={s.daily} t={t} />
       </section>
 
       <section className="card">
-        <h3>Kanal bazında huni</h3>
+        <h3>{g('funnel_title')}</h3>
         <p className="muted small">
-          Kaynak, reklam bağlantısındaki <code>utm_source</code> değeridir. Reklam harcamasını kanal başına kayıt
-          sayısına bölerek kayıt başına maliyeti hesaplayabilirsin.
+          <Trans i18nKey="growth.funnel_hint" components={{ code: <code /> }} />
         </p>
         <table className="table">
           <thead>
             <tr>
-              <th>Kaynak</th>
-              <th className="num">Ziyaretçi</th>
-              <th className="num">Ön kayıt</th>
-              <th className="num">Dönüşüm</th>
-              <th className="num">Doğrulanan</th>
-              <th className="num">Firma talebi</th>
+              <th>{g('col_source')}</th>
+              <th className="num">{g('col_visitors')}</th>
+              <th className="num">{g('col_waitlist')}</th>
+              <th className="num">{g('col_conversion')}</th>
+              <th className="num">{g('col_verified')}</th>
+              <th className="num">{g('col_leads')}</th>
             </tr>
           </thead>
           <tbody>
@@ -91,7 +97,7 @@ export default function GrowthDashboard() {
             {s.sources.length === 0 && (
               <tr>
                 <td colSpan={6} className="muted">
-                  Henüz veri yok.
+                  {t('common.no_data')}
                 </td>
               </tr>
             )}
@@ -101,19 +107,22 @@ export default function GrowthDashboard() {
 
       <div className="two-up">
         <section className="card">
-          <h3>Üreticiler: şehir</h3>
-          <HBars rows={s.cities} />
+          <h3>{g('cities')}</h3>
+          <HBars rows={s.cities} empty={t('common.no_data')} />
         </section>
         <section className="card">
-          <h3>Üreticiler: iş türü</h3>
-          <HBars rows={s.categories} />
+          <h3>{g('categories')}</h3>
+          <HBars
+            rows={s.categories.map((c) => ({ ...c, name: t(`category.${c.name}`, { defaultValue: c.name }) }))}
+            empty={t('common.no_data')}
+          />
         </section>
       </div>
 
       <section>
-        <h2>Firma talepleri</h2>
+        <h2>{g('leads_title')}</h2>
         <ErrorBox error={leads.error} />
-        {leads.data?.length === 0 && <p className="muted">Henüz firma talebi yok.</p>}
+        {leads.data?.length === 0 && <p className="muted">{g('no_leads')}</p>}
         <div className="stack">
           {leads.data?.map((l) => (
             <LeadCard key={l.id} lead={l} onChanged={() => (leads.refetch(), summary.refetch())} />
@@ -123,10 +132,10 @@ export default function GrowthDashboard() {
 
       <section>
         <div className="section-row">
-          <h2>Üretici ön kayıtları</h2>
+          <h2>{g('waitlist_title')}</h2>
           {waitlist.data && waitlist.data.length > 0 && (
-            <button className="secondary small" onClick={() => downloadCsv(waitlist.data!)}>
-              CSV indir
+            <button className="secondary small" onClick={() => downloadCsv(waitlist.data!, t)}>
+              {g('download_csv')}
             </button>
           )}
         </div>
@@ -134,13 +143,13 @@ export default function GrowthDashboard() {
         <table className="table">
           <thead>
             <tr>
-              <th>Ad</th>
-              <th>Telefon</th>
-              <th>Şehir</th>
-              <th>İş türleri</th>
-              <th className="num">Saat/hafta</th>
-              <th>Kaynak</th>
-              <th>Tarih</th>
+              <th>{g('col_name')}</th>
+              <th>{g('col_phone')}</th>
+              <th>{g('col_city')}</th>
+              <th>{g('col_categories')}</th>
+              <th className="num">{g('col_hours')}</th>
+              <th>{g('col_source')}</th>
+              <th>{g('col_date')}</th>
             </tr>
           </thead>
           <tbody>
@@ -148,12 +157,17 @@ export default function GrowthDashboard() {
               <tr key={w.id}>
                 <td>{w.fullName}</td>
                 <td>
-                  0{w.phoneNumber} {w.phoneVerified && <span className="badge good">doğrulandı</span>}
+                  0{w.phoneNumber} {w.phoneVerified && <span className="badge good">{g('verified_badge')}</span>}
                 </td>
                 <td>{w.city}</td>
-                <td>{w.categories.replaceAll(',', ', ')}</td>
+                <td>
+                  {w.categories
+                    .split(',')
+                    .map((c) => t(`category.${c}`, { defaultValue: c }))
+                    .join(', ')}
+                </td>
                 <td className="num">{w.weeklyHours}</td>
-                <td>{w.source ?? '(doğrudan)'}</td>
+                <td>{w.source ?? t('common.direct')}</td>
                 <td>{formatDate(w.createdAt)}</td>
               </tr>
             ))}
@@ -168,20 +182,31 @@ function Kpi({ label, value, sub }: { label: string; value: number | string; sub
   return (
     <div className="kpi">
       <span className="kpi-label">{label}</span>
-      <span className="kpi-value">{typeof value === 'number' ? value.toLocaleString('tr-TR') : value}</span>
+      <span className="kpi-value">{typeof value === 'number' ? formatNumber(value) : value}</span>
       {sub && <span className="kpi-sub">{sub}</span>}
     </div>
   );
 }
 
 /** Tek seri, tek renk: legend gerekmez, başlık seriyi adlandırır. Her çubukta üzerine gelince değer görünür. */
-function DailyBars({ daily }: { daily: { date: string; visitors: number; waitlist: number; leads: number }[] }) {
+function DailyBars({
+  daily,
+  t,
+}: {
+  daily: { date: string; visitors: number; waitlist: number; leads: number }[];
+  t: TFunction;
+}) {
   const max = Math.max(1, ...daily.map((d) => d.waitlist));
-  const short = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' });
+  const short = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' });
   return (
-    <div className="daily" role="img" aria-label="Son 14 günün günlük ön kayıt sayıları">
+    <div className="daily" role="img" aria-label={t('growth.daily_aria')}>
       {daily.map((d) => {
-        const label = `${short.format(new Date(d.date))}: ${d.waitlist} ön kayıt, ${d.visitors} ziyaretçi, ${d.leads} firma talebi`;
+        const label = t('growth.daily_tooltip', {
+          date: short.format(new Date(d.date)),
+          waitlist: d.waitlist,
+          visitors: d.visitors,
+          leads: d.leads,
+        });
         return (
           <div key={d.date} className="daily-col" title={label} tabIndex={0} aria-label={label}>
             <span className="daily-value">{d.waitlist > 0 ? d.waitlist : ''}</span>
@@ -194,8 +219,8 @@ function DailyBars({ daily }: { daily: { date: string; visitors: number; waitlis
   );
 }
 
-function HBars({ rows }: { rows: { name: string; count: number }[] }) {
-  if (rows.length === 0) return <p className="muted small">Henüz veri yok.</p>;
+function HBars({ rows, empty }: { rows: { name: string; count: number }[]; empty: string }) {
+  if (rows.length === 0) return <p className="muted small">{empty}</p>;
   const max = Math.max(...rows.map((r) => r.count));
   return (
     <ul className="hbars">
@@ -213,50 +238,56 @@ function HBars({ rows }: { rows: { name: string; count: number }[] }) {
 }
 
 function LeadCard({ lead: l, onChanged }: { lead: FirmLeadRow; onChanged: () => void }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<LeadStatus>(l.status);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const category = t(`category.${l.category}`, { defaultValue: l.category });
 
   return (
     <article className="card lead">
       <header>
         <div>
           <h3>
-            {l.companyName} · {l.quantity.toLocaleString('tr-TR')} adet {l.category.toLocaleLowerCase('tr-TR')}
+            {t('growth.lead_title', {
+              company: l.companyName,
+              quantity: formatNumber(l.quantity),
+              category: category.toLocaleLowerCase(locale()),
+            })}
           </h3>
           <p className="muted small">
             {l.contactName} · <a href={`tel:+90${l.phoneNumber}`}>0{l.phoneNumber}</a> · {l.city} · {formatDate(l.createdAt)}
-            {l.source && ` · kaynak: ${l.source}`}
+            {l.source && t('growth.lead_source', { source: l.source })}
           </p>
         </div>
         <span className={`badge ${l.status === 'Completed' ? 'good' : l.status === 'Lost' ? 'neutral' : 'info'}`}>
-          {leadStatusLabel[l.status]}
+          {t(`status.lead.${l.status}`)}
         </span>
       </header>
       <p>{l.productDescription}</p>
       <dl className="facts">
         {l.targetUnitPrice != null && (
           <div>
-            <dt>Birim fiyat</dt>
+            <dt>{t('growth.unit_price')}</dt>
             <dd>{formatMoney(l.targetUnitPrice)}</dd>
           </div>
         )}
         {l.estimatedValue != null && (
           <div>
-            <dt>Tahmini büyüklük</dt>
+            <dt>{t('growth.estimated')}</dt>
             <dd>{formatMoney(l.estimatedValue)}</dd>
           </div>
         )}
         {l.neededBy && (
           <div>
-            <dt>İstenen tarih</dt>
+            <dt>{t('growth.needed_by')}</dt>
             <dd>{formatDate(l.neededBy)}</dd>
           </div>
         )}
       </dl>
-      {l.notes && <p className="muted small">Not: {l.notes}</p>}
-      {l.adminNote && <p className="hint small">Son not: {l.adminNote}</p>}
+      {l.notes && <p className="muted small">{t('growth.note', { note: l.notes })}</p>}
+      {l.adminNote && <p className="hint small">{t('growth.last_note', { note: l.adminNote })}</p>}
       <form
         className="inline-action"
         onSubmit={async (e) => {
@@ -275,32 +306,33 @@ function LeadCard({ lead: l, onChanged }: { lead: FirmLeadRow; onChanged: () => 
         }}
       >
         <select value={status} onChange={(e) => setStatus(e.target.value as LeadStatus)}>
-          {Object.entries(leadStatusLabel).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
+          {leadStatuses.map((s) => (
+            <option key={s} value={s}>
+              {t(`status.lead.${s}`)}
             </option>
           ))}
         </select>
-        <input placeholder="Not (örn: 3 üreticiye dağıtıldı)" value={note} onChange={(e) => setNote(e.target.value)} />
-        <button disabled={busy}>Kaydet</button>
+        <input placeholder={t('growth.note_placeholder')} value={note} onChange={(e) => setNote(e.target.value)} />
+        <button disabled={busy}>{t('common.save')}</button>
         <ErrorBox error={error} />
       </form>
     </article>
   );
 }
 
-function downloadCsv(rows: WaitlistRow[]) {
-  const header = ['Ad', 'Telefon', 'Şehir', 'İş türleri', 'Saat/hafta', 'Doğrulandı', 'Kaynak', 'Kampanya', 'Tarih'];
+function downloadCsv(rows: WaitlistRow[], t: TFunction) {
+  const c = (key: string) => t(`growth.csv.${key}`);
+  const header = ['name', 'phone', 'city', 'categories', 'hours', 'verified', 'source', 'campaign', 'date'].map(c);
   const esc = (v: string | number | boolean | null) => `"${String(v ?? '').replaceAll('"', '""')}"`;
   const lines = rows.map((w) =>
-    [w.fullName, `0${w.phoneNumber}`, w.city, w.categories, w.weeklyHours, w.phoneVerified ? 'evet' : 'hayır',
+    [w.fullName, `0${w.phoneNumber}`, w.city, w.categories, w.weeklyHours, w.phoneVerified ? c('yes') : c('no'),
       w.source, w.campaign, w.createdAt.slice(0, 10)].map(esc).join(';'),
   );
   // BOM + noktalı virgül: Türkçe Excel dosyayı doğru açar.
   const blob = new Blob(['﻿' + [header.map(esc).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `on-kayitlar-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `${c('file_name')}-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }

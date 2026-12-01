@@ -1,14 +1,18 @@
 import { useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { listingApi, type CreateListingInput } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBox, Field } from '../components/ui';
 import { formatMoney } from '../format';
+import { usePlatform } from '../platform';
 
 const inTwoWeeks = () => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
 
 export default function CreateListingPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
+  const { categories } = usePlatform();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     title: '',
@@ -63,68 +67,70 @@ export default function CreateListingPage() {
   }
 
   const total = Number(form.totalQuantity) * Number(form.unitPrice);
+  const f = (key: string) => t(`firm.create.${key}`);
 
   return (
     <div className="narrow wide">
-      <h1>Yeni ilan</h1>
-      {!user?.isApproved && <div className="banner">Hesabınız onaylanmadan ilan oluşturamazsınız.</div>}
+      <h1>{f('title')}</h1>
+      {!user?.isApproved && <div className="banner">{f('not_approved')}</div>}
       <form className="card form two-col" onSubmit={(e) => submit(e, true)}>
-        <Field label="Başlık">
+        <Field label={f('field_title')}>
           <input value={form.title} onChange={set('title')} required />
         </Field>
-        <Field label="Kategori">
+        <Field label={f('category')}>
           <select value={form.category} onChange={set('category')}>
-            {['Örgü', 'Paketleme', 'Organizasyon', 'Tekstil', 'Montaj', 'El sanatı'].map((c) => (
-              <option key={c}>{c}</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {t(`category.${c}`, { defaultValue: c })}
+              </option>
             ))}
           </select>
         </Field>
-        <Field label="Açıklama">
+        <Field label={f('description')}>
           <textarea value={form.description} onChange={set('description')} rows={4} required />
         </Field>
-        <Field label="Kalite kriteri" hint="Kabul / red bu metne göre yapılır ve sözleşmeye girer.">
+        <Field label={f('quality')} hint={f('quality_hint')}>
           <textarea value={form.qualityCriteria} onChange={set('qualityCriteria')} rows={4} required />
         </Field>
-        <Field label="Toplam adet">
+        <Field label={f('total')}>
           <input type="number" value={form.totalQuantity} onChange={set('totalQuantity')} min={1} required />
         </Field>
-        <Field label="Birim fiyat (TL)">
+        <Field label={f('unit_price')}>
           <input type="number" step="0.01" value={form.unitPrice} onChange={set('unitPrice')} min={0.01} required />
         </Field>
-        <Field label="Kişi başı en az">
+        <Field label={f('min_per_worker')}>
           <input type="number" value={form.minPerWorker} onChange={set('minPerWorker')} min={1} required />
         </Field>
-        <Field label="Kişi başı en fazla">
+        <Field label={f('max_per_worker')}>
           <input type="number" value={form.maxPerWorker} onChange={set('maxPerWorker')} min={1} required />
         </Field>
-        <Field label="Teslim tarihi">
+        <Field label={f('deadline')}>
           <input type="date" value={form.deadline} onChange={set('deadline')} required />
         </Field>
-        <Field label="Kabul süresi (gün)" hint="Süre dolunca parti otomatik kabul edilir.">
+        <Field label={f('acceptance_days')} hint={f('acceptance_hint')}>
           <input type="number" value={form.acceptanceDays} onChange={set('acceptanceDays')} min={1} max={14} />
         </Field>
-        <Field label="Kargo ücretini kim öder?">
+        <Field label={f('shipping')}>
           <select value={form.shippingPayer} onChange={set('shippingPayer')}>
-            <option value="Firm">Firma</option>
-            <option value="Worker">Üretici</option>
+            <option value="Firm">{f('shipping_firm')}</option>
+            <option value="Worker">{f('shipping_worker')}</option>
           </select>
         </Field>
-        <Field label="Şehir (isteğe bağlı)">
+        <Field label={f('city')}>
           <input value={form.city} onChange={set('city')} />
         </Field>
-        <Field label="Tarif / reçete bağlantısı (isteğe bağlı)">
+        <Field label={f('recipe')}>
           <input value={form.recipeUrl} onChange={set('recipeUrl')} />
         </Field>
 
         <div className="summary">
-          İş bedeli: <strong>{formatMoney(total || 0)}</strong>. Ödeme, her işçi için sözleşme imzalandıktan sonra
-          platform komisyonuyla birlikte bloke edilir.
+          <Trans i18nKey="firm.create.summary" values={{ amount: formatMoney(total || 0) }} components={{ strong: <strong /> }} />
         </div>
         <ErrorBox error={error} />
         <div className="row">
-          <button disabled={busy}>Yayınla</button>
+          <button disabled={busy}>{f('publish')}</button>
           <button type="button" className="secondary" disabled={busy} onClick={(e) => submit(e, false)}>
-            Taslak kaydet
+            {f('save_draft')}
           </button>
         </div>
       </form>

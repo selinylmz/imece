@@ -1,30 +1,16 @@
-import type { AssignmentStatus, ListingStatus } from './api/types';
+import type { AssignmentStatus } from './api/types';
+import { locale } from './i18n';
 
-const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
-const date = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
-const dateTime = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+// Para ve tarih biçimleri etkin dilin yerel ayarını kullanır (tr → 1.980,00 ₺, 14 Aralık 2026).
+export const formatMoney = (v: number) =>
+  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'TRY' }).format(v);
+export const formatDate = (v: string) =>
+  new Intl.DateTimeFormat(locale(), { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date(v));
+export const formatDateTime = (v: string) =>
+  new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v));
+export const formatNumber = (v: number) => v.toLocaleString(locale());
 
-export const formatMoney = (v: number) => money.format(v);
-export const formatDate = (v: string) => date.format(new Date(v));
-export const formatDateTime = (v: string) => dateTime.format(new Date(v));
-
-export const assignmentStatusLabel: Record<AssignmentStatus, string> = {
-  Applied: 'Başvuru',
-  DemoRequested: 'Demo bekleniyor',
-  DemoApproved: 'Demo onaylı',
-  QuantityAssigned: 'Adet atandı · imza bekleniyor',
-  ContractSigned: 'Sözleşme imzalandı',
-  Funded: 'Ödeme bloke edildi',
-  InProduction: 'Üretimde',
-  Shipped: 'Kargoda',
-  Accepted: 'Kabul edildi',
-  Paid: 'Ödendi',
-  Rejected: 'Reddedildi',
-  Disputed: 'Uyuşmazlık',
-  Refunded: 'İade edildi',
-  Closed: 'Kapandı',
-};
-
+// Durum etiketleri dil dosyasındadır: status.assignment.*, status.listing.*, status.lead.*
 export const assignmentStatusTone = (s: AssignmentStatus): 'neutral' | 'info' | 'good' | 'warn' | 'bad' => {
   switch (s) {
     case 'Paid':
@@ -35,18 +21,9 @@ export const assignmentStatusTone = (s: AssignmentStatus): 'neutral' | 'info' | 
       return 'warn';
     case 'Refunded':
     case 'Closed':
-      return 'neutral';
     case 'Applied':
       return 'neutral';
     default:
       return 'info';
   }
-};
-
-export const listingStatusLabel: Record<ListingStatus, string> = {
-  Draft: 'Taslak',
-  Published: 'Yayında',
-  Full: 'Adet doldu',
-  Completed: 'Tamamlandı',
-  Cancelled: 'İptal',
 };

@@ -1,18 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { authApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { formatPhone, PasswordInput, PhoneInput } from '../components/auth/AuthInputs';
 import { ErrorBox, Field } from '../components/ui';
 
 const demoAccounts = [
-  { label: 'Firma', phone: '5000000001', password: 'Firma123!' },
-  { label: 'İşçi (Ayşe)', phone: '5000000002', password: 'Isci1234!' },
-  { label: 'İşçi (Fatma)', phone: '5000000004', password: 'Isci1234!' },
-  { label: 'Yönetici', phone: '5000000000', password: 'Admin123!' },
+  { labelKey: 'auth.login.demo_firm', phone: '5000000001', password: 'Firma123!' },
+  { labelKey: 'auth.login.demo_worker_1', phone: '5000000002', password: 'Isci1234!' },
+  { labelKey: 'auth.login.demo_worker_2', phone: '5000000004', password: 'Isci1234!' },
+  { labelKey: 'auth.login.demo_admin', phone: '5000000000', password: 'Admin123!' },
 ];
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,32 +44,32 @@ export default function LoginPage() {
 
   return (
     <div className="narrow">
-      <h1>Giriş yap</h1>
-      {state?.expired && <div className="hint">Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.</div>}
-      {state?.passwordReset && <div className="hint">Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.</div>}
+      <h1>{t('auth.login.title')}</h1>
+      {state?.expired && <div className="hint">{t('auth.login.expired')}</div>}
+      {state?.passwordReset && <div className="hint">{t('auth.login.password_reset')}</div>}
 
       <form className="card form" onSubmit={submit}>
-        <Field label="Cep telefonu">
+        <Field label={t('auth.phone')}>
           <PhoneInput value={phone} onChange={setPhone} autoFocus />
         </Field>
-        <Field label="Şifre">
+        <Field label={t('auth.password')}>
           <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
         </Field>
         <div className="row between">
           <span />
           <Link to="/sifremi-unuttum" className="small">
-            Şifremi unuttum
+            {t('auth.login.forgot')}
           </Link>
         </div>
         <ErrorBox error={error} />
-        <button disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
+        <button disabled={busy}>{busy ? t('auth.login.submitting') : t('auth.login.submit')}</button>
         <p className="muted">
-          Evde iş imkanı mı arıyorsun? <Link to="/kayit">Kayıt ol</Link>
+          <Trans i18nKey="auth.login.no_account" components={{ lnk: <Link to="/kayit" /> }} />
         </p>
       </form>
 
       <div className="card demo">
-        <strong>Demo hesapları</strong>
+        <strong>{t('auth.login.demo_title')}</strong>
         <div className="demo-buttons">
           {demoAccounts.map((d) => (
             <button
@@ -79,7 +81,7 @@ export default function LoginPage() {
                 setPassword(d.password);
               }}
             >
-              {d.label}
+              {t(d.labelKey)}
             </button>
           ))}
         </div>

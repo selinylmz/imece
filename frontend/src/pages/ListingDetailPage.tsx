@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorBox, Field, Stars } from '../components/ui';
@@ -8,6 +9,7 @@ import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
 
 export default function ListingDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -19,7 +21,7 @@ export default function ListingDetailPage() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
-  if (listing.isPending) return <p className="muted">Yükleniyor…</p>;
+  if (listing.isPending) return <p className="muted">{t('common.loading')}</p>;
   if (listing.isError) return <ErrorBox error={listing.error} />;
   const l = listing.data;
   const qty = quantity || l.minPerWorker;
@@ -41,51 +43,49 @@ export default function ListingDetailPage() {
   return (
     <div className="detail">
       <section className="card">
-        <span className="tag">{l.category}</span>
+        <span className="tag">{t(`category.${l.category}`, { defaultValue: l.category })}</span>
         <h1>{l.title}</h1>
         <p className="muted">
-          {preLaunch ? 'Örnek firma' : l.firmName} · <Stars value={preLaunch ? null : l.firmRating} />{' '}
+          {preLaunch ? t('common.sample_firm') : l.firmName} · <Stars value={preLaunch ? null : l.firmRating} />{' '}
           {l.city && `· ${l.city}`}
         </p>
         <p>{l.description}</p>
 
         <dl className="facts">
           <div>
-            <dt>Birim ücret</dt>
+            <dt>{t('listing_detail.unit_price')}</dt>
             <dd>{formatMoney(l.unitPrice)}</dd>
           </div>
           <div>
-            <dt>Açık adet</dt>
+            <dt>{t('listing_detail.open_quantity')}</dt>
             <dd>
               {l.remainingQuantity} / {l.totalQuantity}
             </dd>
           </div>
           <div>
-            <dt>Kişi başı</dt>
-            <dd>
-              {l.minPerWorker}–{l.maxPerWorker} adet
-            </dd>
+            <dt>{t('listing_detail.per_worker')}</dt>
+            <dd>{t('listing_detail.per_worker_value', { min: l.minPerWorker, max: l.maxPerWorker })}</dd>
           </div>
           <div>
-            <dt>Teslim</dt>
+            <dt>{t('listing_detail.deadline')}</dt>
             <dd>{formatDate(l.deadline)}</dd>
           </div>
           <div>
-            <dt>Kargo</dt>
-            <dd>{l.shippingPayer === 'Firm' ? 'Firma öder' : 'Üretici öder'}</dd>
+            <dt>{t('listing_detail.shipping')}</dt>
+            <dd>{l.shippingPayer === 'Firm' ? t('listing_detail.shipping_firm') : t('listing_detail.shipping_worker')}</dd>
           </div>
           <div>
-            <dt>Kabul süresi</dt>
-            <dd>{l.acceptanceDays} gün</dd>
+            <dt>{t('listing_detail.acceptance')}</dt>
+            <dd>{t('listing_detail.acceptance_value', { count: l.acceptanceDays })}</dd>
           </div>
         </dl>
 
-        <h3>Kalite kriteri</h3>
+        <h3>{t('listing_detail.quality')}</h3>
         <p>{l.qualityCriteria}</p>
         {l.recipeUrl && (
           <p>
             <a href={l.recipeUrl} target="_blank" rel="noreferrer">
-              Tarif / reçete dosyası
+              {t('listing_detail.recipe')}
             </a>
           </p>
         )}
@@ -93,51 +93,42 @@ export default function ListingDetailPage() {
 
       {preLaunch ? (
         <aside className="card">
-          <span className="tag sample">Örnek ilan</span>
-          <h2>Bu evde iş imkanı ilgini çekiyor mu?</h2>
-          <p className="muted small">
-            Bu bir örnek ilandır; platform açılış hazırlığında. Ön kayıt olursan bölgende bu tür bir iş açıldığında sana
-            SMS veya WhatsApp ile ilk biz haber veririz. Ücretsizdir, seni hiçbir şeye bağlamaz.
-          </p>
-          <Link
-            className="button"
-            to={`/on-kayit?ilan=${l.id}&kategori=${encodeURIComponent(l.category)}`}
-          >
-            Ön kayıt ol
+          <span className="tag sample">{t('common.sample_listing')}</span>
+          <h2>{t('listing_detail.sample_title')}</h2>
+          <p className="muted small">{t('listing_detail.sample_body')}</p>
+          <Link className="button" to={`/on-kayit?ilan=${l.id}&kategori=${encodeURIComponent(l.category)}`}>
+            {t('listing_detail.sample_cta')}
           </Link>
         </aside>
       ) : (
-      <aside className="card">
-        <h2>Başvur</h2>
-        <p className="muted small">
-          Başvurunuzdan sonra firma sizden bir demo isteyebilir. Demo onaylanınca adet atanır ve sözleşmeyi SMS
-          koduyla imzalarsınız. Ödeme, siz üretime başlamadan önce güvence altına alınır.
-        </p>
-        {!user && (
-          <p>
-            Başvurmak için <Link to="/giris">giriş yapın</Link>.
-          </p>
-        )}
-        {user?.role === 'Worker' && (
-          <form className="form" onSubmit={apply}>
-            <Field label="Kaç adet yapabilirsiniz?">
-              <input
-                type="number"
-                min={l.minPerWorker}
-                max={Math.min(l.maxPerWorker, l.remainingQuantity)}
-                value={qty}
-                onChange={(e) => setQuantity(Number(e.target.value))}
-              />
-            </Field>
-            <p className="price">Tahmini kazanç: {formatMoney(qty * l.unitPrice)}</p>
-            <Field label="Not (isteğe bağlı)">
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
-            </Field>
-            <ErrorBox error={error} />
-            <button disabled={busy}>{busy ? 'Gönderiliyor…' : 'Başvur'}</button>
-          </form>
-        )}
-      </aside>
+        <aside className="card">
+          <h2>{t('listing_detail.apply_title')}</h2>
+          <p className="muted small">{t('listing_detail.apply_body')}</p>
+          {!user && (
+            <p>
+              <Trans i18nKey="listing_detail.login_to_apply" components={{ lnk: <Link to="/giris" /> }} />
+            </p>
+          )}
+          {user?.role === 'Worker' && (
+            <form className="form" onSubmit={apply}>
+              <Field label={t('listing_detail.quantity')}>
+                <input
+                  type="number"
+                  min={l.minPerWorker}
+                  max={Math.min(l.maxPerWorker, l.remainingQuantity)}
+                  value={qty}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
+                />
+              </Field>
+              <p className="price">{t('listing_detail.estimated', { amount: formatMoney(qty * l.unitPrice) })}</p>
+              <Field label={t('listing_detail.note')}>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+              </Field>
+              <ErrorBox error={error} />
+              <button disabled={busy}>{busy ? t('common.sending') : t('listing_detail.submit')}</button>
+            </form>
+          )}
+        </aside>
       )}
     </div>
   );

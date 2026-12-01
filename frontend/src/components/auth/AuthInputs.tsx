@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /** "05321234567" → "0532 123 45 67". Kullanıcı nasıl yazarsa yazsın ekranda okunur biçimde görünür. */
 export function formatPhone(raw: string): string {
@@ -13,12 +14,13 @@ export function formatPhone(raw: string): string {
 export const isValidPhone = (formatted: string) => /^05\d{9}$/.test(formatted.replace(/\s/g, ''));
 
 export function PhoneInput({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+  const { t } = useTranslation();
   return (
     <input
       type="tel"
       inputMode="numeric"
       autoComplete="tel-national"
-      placeholder="0532 123 45 67"
+      placeholder={t('auth.phone_placeholder')}
       value={value}
       autoFocus={autoFocus}
       onChange={(e) => onChange(formatPhone(e.target.value))}
@@ -36,6 +38,7 @@ export function PasswordInput({
   onChange: (v: string) => void;
   autoComplete: 'current-password' | 'new-password';
 }) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   return (
     <div className="password-input">
@@ -47,7 +50,7 @@ export function PasswordInput({
         required
       />
       <button type="button" className="link" onClick={() => setVisible((v) => !v)}>
-        {visible ? 'Gizle' : 'Göster'}
+        {visible ? t('auth.hide') : t('auth.show')}
       </button>
     </div>
   );
@@ -55,19 +58,20 @@ export function PasswordInput({
 
 /** Backend'deki StrongPassword kuralının aynısı; kullanıcı formu göndermeden eksikleri görür. */
 export const passwordRules = [
-  { label: 'En az 8 karakter', test: (p: string) => p.length >= 8 },
-  { label: 'En az bir harf', test: (p: string) => /\p{L}/u.test(p) },
-  { label: 'En az bir rakam', test: (p: string) => /\d/.test(p) },
+  { key: 'auth.rules.length', test: (p: string) => p.length >= 8 },
+  { key: 'auth.rules.letter', test: (p: string) => /\p{L}/u.test(p) },
+  { key: 'auth.rules.digit', test: (p: string) => /\d/.test(p) },
 ];
 
 export const isStrongPassword = (p: string) => passwordRules.every((r) => r.test(p));
 
 export function PasswordChecklist({ password }: { password: string }) {
+  const { t } = useTranslation();
   return (
     <ul className="checklist">
       {passwordRules.map((r) => (
-        <li key={r.label} className={r.test(password) ? 'ok' : ''}>
-          {r.test(password) ? '✓' : '○'} {r.label}
+        <li key={r.key} className={r.test(password) ? 'ok' : ''}>
+          {r.test(password) ? '✓' : '○'} {t(r.key)}
         </li>
       ))}
     </ul>

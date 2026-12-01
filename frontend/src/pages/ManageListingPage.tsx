@@ -1,11 +1,13 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
 import AssignmentCard from '../components/AssignmentCard';
 import { ActionButton, ErrorBox } from '../components/ui';
-import { formatDate, formatMoney, listingStatusLabel } from '../format';
+import { formatDate, formatMoney } from '../format';
 
 export default function ManageListingPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const listing = useQuery({ queryKey: ['listing', id], queryFn: () => listingApi.get(id!) });
   const assignments = useQuery({ queryKey: ['listing-assignments', id], queryFn: () => listingApi.assignments(id!) });
@@ -15,7 +17,7 @@ export default function ManageListingPage() {
     assignments.refetch();
   };
 
-  if (listing.isPending) return <p className="muted">Yükleniyor…</p>;
+  if (listing.isPending) return <p className="muted">{t('common.loading')}</p>;
   if (listing.isError) return <ErrorBox error={listing.error} />;
   const l = listing.data;
 
@@ -28,31 +30,37 @@ export default function ManageListingPage() {
         <div>
           <h1>{l.title}</h1>
           <p className="muted">
-            {listingStatusLabel[l.status]} · {formatMoney(l.unitPrice)} / adet · Teslim {formatDate(l.deadline)}
+            {t('firm.manage.meta', {
+              status: t(`status.listing.${l.status}`),
+              price: formatMoney(l.unitPrice),
+              date: formatDate(l.deadline),
+            })}
           </p>
         </div>
         <div className="row">
-          {l.status === 'Draft' && <ActionButton label="Yayınla" onClick={() => listingApi.publish(l.id).then(refresh)} />}
+          {l.status === 'Draft' && (
+            <ActionButton label={t('firm.manage.publish')} onClick={() => listingApi.publish(l.id).then(refresh)} />
+          )}
           {(l.status === 'Draft' || l.status === 'Published') && l.assignedQuantity === 0 && (
-            <ActionButton label="İptal et" tone="danger" confirm="İlan iptal edilecek."
+            <ActionButton label={t('firm.manage.cancel')} tone="danger" confirm={t('firm.manage.cancel_confirm')}
               onClick={() => listingApi.cancel(l.id).then(refresh)} />
           )}
           <button className="secondary small" onClick={refresh}>
-            Yenile
+            {t('common.refresh')}
           </button>
         </div>
       </div>
 
-      <div className="progress big" aria-label="Atanan adet">
+      <div className="progress big" aria-label={t('firm.manage.assigned_label')}>
         <span style={{ width: `${(l.assignedQuantity / l.totalQuantity) * 100}%` }} />
       </div>
       <p className="muted">
-        {l.assignedQuantity} / {l.totalQuantity} adet atandı · {l.remainingQuantity} adet açık
+        {t('firm.manage.progress', { assigned: l.assignedQuantity, total: l.totalQuantity, remaining: l.remainingQuantity })}
       </p>
 
       <ErrorBox error={assignments.error} />
-      <h2>Başvurular ve atamalar ({active.length})</h2>
-      {active.length === 0 && <p className="muted">Henüz başvuru yok.</p>}
+      <h2>{t('firm.manage.applications', { count: active.length })}</h2>
+      {active.length === 0 && <p className="muted">{t('firm.manage.empty')}</p>}
       <div className="stack">
         {active.map((a) => (
           <AssignmentCard key={a.id} assignment={a} viewer="Firm" onChanged={refresh} />
@@ -61,7 +69,7 @@ export default function ManageListingPage() {
 
       {closed.length > 0 && (
         <details className="closed">
-          <summary>Kapanan başvurular ({closed.length})</summary>
+          <summary>{t('firm.manage.closed', { count: closed.length })}</summary>
           <div className="stack">
             {closed.map((a) => (
               <AssignmentCard key={a.id} assignment={a} viewer="Firm" onChanged={refresh} />

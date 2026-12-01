@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { contractApi } from '../api/endpoints';
 import { formatDateTime } from '../format';
@@ -10,6 +11,7 @@ import { ErrorBox, InlineAction } from './ui';
  * asenkron üretildiği için ilk birkaç saniye 404 dönebilir; bu sürede panel otomatik yeniden dener.
  */
 export default function ContractPanel({ assignmentId, onSigned }: { assignmentId: string; onSigned: () => void }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [otpSent, setOtpSent] = useState(false);
@@ -22,27 +24,29 @@ export default function ContractPanel({ assignmentId, onSigned }: { assignmentId
     retryDelay: 2000,
   });
 
-  if (contract.isPending) return <p className="muted">Sözleşme hazırlanıyor…</p>;
+  if (contract.isPending) return <p className="muted">{t('contract.preparing')}</p>;
   if (contract.isError) return <ErrorBox error={contract.error} />;
 
   const c = contract.data;
+  const signState = (at: string | null) =>
+    at ? t('contract.signed_at', { date: formatDateTime(at) }) : t('contract.waiting');
 
   return (
     <div className="contract">
       <div className="contract-head">
-        <strong>İşe özel eser sözleşmesi</strong>
+        <strong>{t('contract.title')}</strong>
         <span className="muted">
           {c.templateVersion} · SHA-256 {c.contentHash.slice(0, 12)}…
         </span>
         <button className="link" onClick={() => setOpen((o) => !o)}>
-          {open ? 'Metni gizle' : 'Metni oku'}
+          {open ? t('contract.hide') : t('contract.read')}
         </button>
       </div>
       {open && <pre className="contract-text">{c.content}</pre>}
 
       <ul className="signatures">
-        <li>Firma: {c.firmSignedAt ? `imzaladı (${formatDateTime(c.firmSignedAt)})` : 'bekleniyor'}</li>
-        <li>İşçi: {c.workerSignedAt ? `imzaladı (${formatDateTime(c.workerSignedAt)})` : 'bekleniyor'}</li>
+        <li>{t('contract.firm', { state: signState(c.firmSignedAt) })}</li>
+        <li>{t('contract.worker', { state: signState(c.workerSignedAt) })}</li>
       </ul>
 
       {!c.iHaveSigned && (
@@ -61,7 +65,7 @@ export default function ContractPanel({ assignmentId, onSigned }: { assignmentId
                   }
                 }}
               >
-                Okudum, onaylıyorum — SMS kodu gönder
+                {t('contract.request_otp')}
               </button>
               <ErrorBox error={otpError} />
             </>
@@ -69,12 +73,12 @@ export default function ContractPanel({ assignmentId, onSigned }: { assignmentId
             <>
               {devCode && (
                 <p className="hint">
-                  Geliştirme modu: SMS yerine kod burada gösteriliyor → <code>{devCode}</code>
+                  {t('contract.dev_code')} <code>{devCode}</code>
                 </p>
               )}
               <InlineAction
-                label="İmzala"
-                placeholder="6 haneli kod"
+                label={t('contract.sign')}
+                placeholder={t('contract.code_placeholder')}
                 onSubmit={async (code) => {
                   await contractApi.sign(c.id, code);
                   await contract.refetch();
@@ -85,7 +89,7 @@ export default function ContractPanel({ assignmentId, onSigned }: { assignmentId
           )}
         </div>
       )}
-      {c.iHaveSigned && c.status !== 'SIGNED' && <p className="muted">Karşı tarafın imzası bekleniyor.</p>}
+      {c.iHaveSigned && c.status !== 'SIGNED' && <p className="muted">{t('contract.waiting_other')}</p>}
     </div>
   );
 }

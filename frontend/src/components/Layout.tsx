@@ -1,8 +1,11 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { usePlatform } from '../platform';
+import Logo from './Logo';
 
 export default function Layout() {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -14,22 +17,22 @@ export default function Layout() {
     <div className="shell">
       {preLaunch && !user && (
         <div className="announce">
-          <span className="announce-pill">Evde iş imkanı</span>
-          imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
+          <span className="announce-pill">{t('announce.pill')}</span>
+          <Trans i18nKey="announce.text" components={{ lnk: <Link to="/on-kayit" /> }} />
         </div>
       )}
       <header className="topbar">
-        <NavLink to="/" className="brand">
-          imece
+        <NavLink to="/" className="brand" aria-label="imece">
+          <Logo height={40} />
         </NavLink>
         <nav>
-          {!user && <a href="/#nasil-calisir">Nasıl çalışır</a>}
-          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">Evde iş ilanları</NavLink>}
-          {!user && preLaunch && <NavLink to="/firma-talep">Firmalar için</NavLink>}
-          {user?.role === 'Worker' && <NavLink to="/islerim">İşlerim</NavLink>}
-          {user?.role === 'Firm' && <NavLink to="/firma/ilanlar">İlanlarım</NavLink>}
-          {user?.role === 'Firm' && <NavLink to="/firma/ilanlar/yeni">Yeni ilan</NavLink>}
-          {user?.role === 'Admin' && <NavLink to="/yonetim">Yönetim</NavLink>}
+          {!user && <a href="/#nasil-calisir">{t('nav.how_it_works')}</a>}
+          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">{t('nav.listings')}</NavLink>}
+          {!user && preLaunch && <NavLink to="/firma-talep">{t('nav.for_firms')}</NavLink>}
+          {user?.role === 'Worker' && <NavLink to="/islerim">{t('nav.my_jobs')}</NavLink>}
+          {user?.role === 'Firm' && <NavLink to="/firma/ilanlar">{t('nav.my_listings')}</NavLink>}
+          {user?.role === 'Firm' && <NavLink to="/firma/ilanlar/yeni">{t('nav.new_listing')}</NavLink>}
+          {user?.role === 'Admin' && <NavLink to="/yonetim">{t('nav.admin')}</NavLink>}
         </nav>
         <div className="session">
           {user ? (
@@ -45,37 +48,35 @@ export default function Layout() {
                   navigate('/');
                 }}
               >
-                Çıkış
+                {t('nav.logout')}
               </button>
             </>
           ) : (
             <>
-              <NavLink to="/giris">Giriş</NavLink>
+              <NavLink to="/giris">{t('nav.login')}</NavLink>
               <NavLink to={preLaunch ? '/on-kayit' : '/kayit'} className="button small">
-                {preLaunch ? 'Ön kayıt ol' : 'Kayıt ol'}
+                {preLaunch ? t('nav.pre_register') : t('nav.register')}
               </NavLink>
             </>
           )}
         </div>
       </header>
-      {user?.role === 'Firm' && !user.isApproved && (
-        <div className="banner">Firma hesabınız yönetici onayı bekliyor. Onaydan sonra ilan açabilirsiniz.</div>
-      )}
+      {user?.role === 'Firm' && !user.isApproved && <div className="banner">{t('firm_pending_banner')}</div>}
       <main className={isLanding ? '' : 'content'}>
         <Outlet />
       </main>
       <footer className="footer">
         <div className="footer-inner">
           <div>
-            <span className="brand">imece</span>
-            <p className="muted small">Evde iş imkanı ve parça başı üretimi güvenle buluşturan platform.</p>
+            <Logo height={34} />
+            <p className="muted small">{t('footer.tagline')}</p>
           </div>
           <nav>
-            <Link to="/ilanlar">İlanlar</Link>
-            <Link to="/kvkk">KVKK aydınlatma metni</Link>
-            <Link to="/kullanim-sozlesmesi">Kullanım sözleşmesi</Link>
+            <Link to="/ilanlar">{t('footer.listings')}</Link>
+            <Link to="/kvkk">{t('footer.kvkk')}</Link>
+            <Link to="/kullanim-sozlesmesi">{t('footer.terms')}</Link>
           </nav>
-          <p className="muted small">Ödemeler lisanslı ödeme kuruluşu aracılığıyla yapılır. © 2026 imece</p>
+          <p className="muted small">{t('footer.legal')}</p>
         </div>
       </footer>
     </div>

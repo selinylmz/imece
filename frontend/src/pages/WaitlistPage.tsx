@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { growthApi, type JoinWaitlistResponse } from '../api/growth';
 import { isValidPhone, PhoneInput } from '../components/auth/AuthInputs';
 import PhoneVerificationStep from '../components/auth/PhoneVerificationStep';
@@ -7,18 +8,15 @@ import { ErrorBox, Field } from '../components/ui';
 import { usePlatform } from '../platform';
 import { getAttribution } from '../tracking';
 
-const hourOptions = [
-  { value: 5, label: 'Haftada 5 saatten az' },
-  { value: 10, label: '5–15 saat' },
-  { value: 20, label: '15–25 saat' },
-  { value: 35, label: '25 saatten fazla' },
-];
+// Değerler sunucuya giden saat sayısıdır; ekrandaki etiketler dil dosyasında (waitlist.hours_options.*).
+const hourOptions = [5, 10, 20, 35];
 
 /**
  * Üretici ön kaydı. Hesap açmaz; şifre, kimlik, IBAN sorulmaz.
  * Adımlar: bilgiler → (isteğe bağlı) SMS doğrulama → teşekkür + paylaş.
  */
 export default function WaitlistPage() {
+  const { t } = useTranslation();
   const { categories, smsEnabled } = usePlatform();
   const [params] = useSearchParams();
   const preselected = params.get('kategori');
@@ -65,27 +63,24 @@ export default function WaitlistPage() {
 
   return (
     <div className="narrow">
-      <span className="eyebrow-inline">Evde iş imkanı · Ön kayıt</span>
-      <h1>Evde iş imkanı açıldığında ilk sen haber al</h1>
-      <p className="muted">
-        imece açılış hazırlığında. Bölgende senin yapabileceğin bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz. Ön kayıt
-        ücretsizdir ve seni hiçbir şeye bağlamaz.
-      </p>
+      <span className="eyebrow-inline">{t('waitlist.eyebrow')}</span>
+      <h1>{t('waitlist.title')}</h1>
+      <p className="muted">{t('waitlist.intro')}</p>
 
       {step === 'form' && (
         <form className="card form" onSubmit={submit}>
-          <Field label="Ad soyad">
+          <Field label={t('waitlist.full_name')}>
             <input value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
           </Field>
-          <Field label="Cep telefonu">
+          <Field label={t('auth.phone')}>
             <PhoneInput value={phone} onChange={setPhone} />
           </Field>
-          <Field label="Şehir">
+          <Field label={t('waitlist.city')}>
             <input value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" required />
           </Field>
 
           <fieldset className="chips">
-            <legend>Hangi işleri yapabilirsin?</legend>
+            <legend>{t('waitlist.categories')}</legend>
             {categories.map((c) => (
               <button
                 type="button"
@@ -95,16 +90,16 @@ export default function WaitlistPage() {
                 onClick={() => toggle(c)}
               >
                 {selected.includes(c) ? '✓ ' : ''}
-                {c}
+                {t(`category.${c}`, { defaultValue: c })}
               </button>
             ))}
           </fieldset>
 
-          <Field label="Haftada ne kadar zaman ayırabilirsin?">
+          <Field label={t('waitlist.hours')}>
             <select value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-              {hourOptions.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
+              {hourOptions.map((h) => (
+                <option key={h} value={h}>
+                  {t(`waitlist.hours_options.${h}`)}
                 </option>
               ))}
             </select>
@@ -113,24 +108,21 @@ export default function WaitlistPage() {
           <label className="check">
             <input type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />
             <span>
-              <Link to="/kvkk" target="_blank">
-                KVKK aydınlatma metnini
-              </Link>{' '}
-              okudum; iş açıldığında benimle iletişime geçilmesini kabul ediyorum.
+              <Trans i18nKey="waitlist.kvkk" components={{ lnk: <Link to="/kvkk" target="_blank" /> }} />
             </span>
           </label>
 
           <ErrorBox error={error} />
           <button disabled={busy || !kvkk || selected.length === 0 || !isValidPhone(phone)}>
-            {busy ? 'Kaydediliyor…' : 'Ön kayıt ol'}
+            {busy ? t('common.saving') : t('waitlist.submit')}
           </button>
         </form>
       )}
 
       {step === 'verify' && joined && (
         <div className="card">
-          <h3>Son adım: numaranı doğrula</h3>
-          <p className="muted small">İş açıldığında sana ulaşabilmemiz için numaranın doğru olduğundan emin olalım.</p>
+          <h3>{t('waitlist.verify_title')}</h3>
+          <p className="muted small">{t('waitlist.verify_body')}</p>
           <PhoneVerificationStep
             purpose="Waitlist"
             initialPhone={phone}
@@ -140,7 +132,7 @@ export default function WaitlistPage() {
             }}
           />
           <button className="link small" onClick={() => setStep('done')}>
-            Şimdilik geç
+            {t('waitlist.skip')}
           </button>
         </div>
       )}
@@ -149,27 +141,22 @@ export default function WaitlistPage() {
 }
 
 function ThankYou({ firstName, alreadyJoined }: { firstName: string; alreadyJoined?: boolean }) {
-  const shareText = encodeURIComponent(
-    `Evde iş imkanı: örgü, paketleme gibi parça başı işler için ön kayıt açılmış, ödeme işten önce güvenceye alınıyormuş: ${location.origin}/on-kayit`,
-  );
+  const { t } = useTranslation();
+  const shareText = encodeURIComponent(t('waitlist.share_text', { url: `${location.origin}/on-kayit` }));
   return (
     <div className="narrow center">
       <div className="big-check">✓</div>
-      <h1>Teşekkürler{firstName ? `, ${firstName}` : ''}!</h1>
-      <p>
-        {alreadyJoined
-          ? 'Zaten listedeydin; bilgilerini güncelledik.'
-          : 'Ön kaydın alındı. Bölgende uygun bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz.'}
-      </p>
+      <h1>{firstName ? t('waitlist.thanks_named', { name: firstName }) : t('waitlist.thanks')}</h1>
+      <p>{alreadyJoined ? t('waitlist.already') : t('waitlist.received')}</p>
       <div className="card">
-        <strong>Çevrende evden iş arayan var mı?</strong>
-        <p className="muted small">Ne kadar çok üretici olursa, bölgene o kadar çabuk iş gelir.</p>
+        <strong>{t('waitlist.share_title')}</strong>
+        <p className="muted small">{t('waitlist.share_body')}</p>
         <a className="button" href={`https://wa.me/?text=${shareText}`} target="_blank" rel="noreferrer">
-          WhatsApp’ta paylaş
+          {t('waitlist.share_button')}
         </a>
       </div>
       <p>
-        <Link to="/">Ana sayfaya dön</Link>
+        <Link to="/">{t('common.back_home')}</Link>
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { Role } from './api/types';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './auth/AuthContext';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
@@ -19,9 +20,10 @@ import WaitlistPage from './pages/WaitlistPage';
 import FirmLeadPage from './pages/FirmLeadPage';
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="muted">Yükleniyor…</p>;
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
   // Girişten sonra kullanıcı gitmek istediği sayfaya geri döner.
   if (!user) return <Navigate to="/giris" replace state={{ from: location.pathname }} />;
   if (user.role !== role) return <Navigate to="/" replace />;

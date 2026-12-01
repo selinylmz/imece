@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { errorMessage } from '../api/client';
 import type { AssignmentStatus } from '../api/types';
-import { assignmentStatusLabel, assignmentStatusTone } from '../format';
+import { useTranslation } from 'react-i18next';
+import { assignmentStatusTone } from '../format';
 
 export function StatusBadge({ status }: { status: AssignmentStatus }) {
-  return <span className={`badge ${assignmentStatusTone(status)}`}>{assignmentStatusLabel[status]}</span>;
+  const { t } = useTranslation();
+  return <span className={`badge ${assignmentStatusTone(status)}`}>{t(`status.assignment.${status}`)}</span>;
 }
 
 export function ErrorBox({ error }: { error: unknown }) {
@@ -110,6 +112,7 @@ export function ActionButton({
 }
 
 export function Stars({ value }: { value: number | null }) {
-  if (value == null) return <span className="muted">Henüz puan yok</span>;
+  const { t } = useTranslation();
+  if (value == null) return <span className="muted">{t('common.no_rating')}</span>;
   return <span title={value.toFixed(2)}>★ {value.toFixed(1)}</span>;
 }

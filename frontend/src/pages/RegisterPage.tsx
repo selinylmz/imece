@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { authApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { isStrongPassword, PasswordChecklist, PasswordInput } from '../components/auth/AuthInputs';
@@ -16,6 +17,7 @@ type Kind = 'worker' | 'firm';
  *   3) Bilgiler + şifre + KVKK / kullanım sözleşmesi onayı
  */
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   // Landing'deki "İş vermek istiyorum" butonu /kayit?tur=firma ile gelir.
@@ -30,32 +32,30 @@ export default function RegisterPage() {
 
   return (
     <div className="narrow">
-      <h1>Kayıt ol</h1>
+      <h1>{t('auth.register.title')}</h1>
       <ol className="steps">
-        <li className={!verified ? 'active' : 'done'}>Telefon doğrulama</li>
-        <li className={verified ? 'active' : ''}>Hesap bilgileri</li>
+        <li className={!verified ? 'active' : 'done'}>{t('auth.register.step_phone')}</li>
+        <li className={verified ? 'active' : ''}>{t('auth.register.step_details')}</li>
       </ol>
 
       {!verified && (
         <>
           <div className="tabs">
             <button className={kind === 'worker' ? '' : 'secondary'} onClick={() => setKind('worker')}>
-              Evden üretici
+              {t('auth.register.kind_worker')}
             </button>
             <button className={kind === 'firm' ? '' : 'secondary'} onClick={() => setKind('firm')}>
-              Firma / atölye
+              {t('auth.register.kind_firm')}
             </button>
           </div>
           <p className="muted small">
-            {kind === 'worker'
-              ? 'Evde iş imkanı: parça başı iş alıp ödemenizi güvenle almak için.'
-              : 'Ek kapasite bulmak ve işlerinizi doğrulanmış üreticilere dağıtmak için. Firma hesapları yönetici onayından sonra ilan açabilir.'}
+            {kind === 'worker' ? t('auth.register.kind_worker_hint') : t('auth.register.kind_firm_hint')}
           </p>
           <div className="card">
             <PhoneVerificationStep purpose="Registration" onVerified={setVerified} />
           </div>
           <p className="muted">
-            Zaten hesabın var mı? <Link to="/giris">Giriş yap</Link>
+            <Trans i18nKey="auth.register.have_account" components={{ lnk: <Link to="/giris" /> }} />
           </p>
         </>
       )}
@@ -86,6 +86,7 @@ function DetailsForm({
   onRestart: () => void;
   onDone: (r: Awaited<ReturnType<typeof authApi.login>>) => void;
 }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     fullName: '',
     city: '',
@@ -140,44 +141,44 @@ function DetailsForm({
   return (
     <form className="card form" onSubmit={submit}>
       <p className="hint">
-        ✓ {verified.phoneNumber} doğrulandı.{' '}
+        {t('auth.verify.verified', { phone: verified.phoneNumber })}{' '}
         <button type="button" className="link" onClick={onRestart}>
-          Değiştir
+          {t('common.change')}
         </button>
       </p>
 
-      <Field label={kind === 'worker' ? 'Ad soyad' : 'Yetkili kişi ad soyad'}>
+      <Field label={kind === 'worker' ? t('auth.register.full_name') : t('auth.register.contact_name')}>
         <input value={form.fullName} onChange={set('fullName')} autoComplete="name" required />
       </Field>
 
       {kind === 'worker' ? (
         <>
-          <Field label="T.C. kimlik no" hint="Kimlik numaranız saklanmaz; yalnızca tek yönlü özeti tutulur.">
+          <Field label={t('auth.register.national_id')} hint={t('auth.register.national_id_hint')}>
             <input value={form.nationalId} onChange={set('nationalId')} inputMode="numeric" maxLength={11} required />
           </Field>
-          <Field label="Doğum tarihi" hint="18 yaşından küçükler kayıt olamaz.">
+          <Field label={t('auth.register.birth_date')} hint={t('auth.register.birth_date_hint')}>
             <input type="date" value={form.birthDate} onChange={set('birthDate')} required />
           </Field>
-          <Field label="IBAN" hint="Ödemeleriniz bu hesaba yapılır; şifrelenerek saklanır.">
+          <Field label={t('auth.register.iban')} hint={t('auth.register.iban_hint')}>
             <input value={form.iban} onChange={set('iban')} autoComplete="off" required />
           </Field>
         </>
       ) : (
         <>
-          <Field label="Firma unvanı">
+          <Field label={t('auth.register.company_name')}>
             <input value={form.companyName} onChange={set('companyName')} autoComplete="organization" required />
           </Field>
-          <Field label="Vergi numarası">
+          <Field label={t('auth.register.tax_number')}>
             <input value={form.taxNumber} onChange={set('taxNumber')} inputMode="numeric" maxLength={10} required />
           </Field>
         </>
       )}
 
-      <Field label="Şehir">
+      <Field label={t('auth.register.city')}>
         <input value={form.city} onChange={set('city')} autoComplete="address-level2" />
       </Field>
 
-      <Field label="Şifre">
+      <Field label={t('auth.password')}>
         <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" />
       </Field>
       <PasswordChecklist password={password} />
@@ -185,24 +186,18 @@ function DetailsForm({
       <label className="check">
         <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
         <span>
-          <Link to="/kullanim-sozlesmesi" target="_blank">
-            Platform kullanım sözleşmesini
-          </Link>{' '}
-          okudum ve kabul ediyorum.
+          <Trans i18nKey="auth.register.accept_terms" components={{ lnk: <Link to="/kullanim-sozlesmesi" target="_blank" /> }} />
         </span>
       </label>
       <label className="check">
         <input type="checkbox" checked={acceptKvkk} onChange={(e) => setAcceptKvkk(e.target.checked)} />
         <span>
-          <Link to="/kvkk" target="_blank">
-            KVKK aydınlatma metnini
-          </Link>{' '}
-          okudum; kişisel verilerimin bu metinde açıklanan amaçlarla işlenmesini kabul ediyorum.
+          <Trans i18nKey="auth.register.accept_kvkk" components={{ lnk: <Link to="/kvkk" target="_blank" /> }} />
         </span>
       </label>
 
       <ErrorBox error={error} />
-      <button disabled={!canSubmit}>{busy ? 'Hesap oluşturuluyor…' : 'Hesabı oluştur'}</button>
+      <button disabled={!canSubmit}>{busy ? t('auth.register.submitting') : t('auth.register.submit')}</button>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { growthApi } from '../api/growth';
 import { isValidPhone, PhoneInput } from '../components/auth/AuthInputs';
 import { ErrorBox, Field } from '../components/ui';
@@ -12,6 +13,7 @@ import { getAttribution } from '../tracking';
  * Ön kayıt döneminde bu talepler elle karşılanır; her tamamlanan talep, platformun gerçek iş taşıyabildiğinin kanıtıdır.
  */
 export default function FirmLeadPage() {
+  const { t } = useTranslation();
   const { categories } = usePlatform();
   const [form, setForm] = useState({
     companyName: '',
@@ -34,6 +36,7 @@ export default function FirmLeadPage() {
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const total = Number(form.quantity) * Number(form.targetUnitPrice);
+  const f = (key: string) => t(`lead_form.${key}`);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -66,10 +69,10 @@ export default function FirmLeadPage() {
     return (
       <div className="narrow center">
         <div className="big-check">✓</div>
-        <h1>Talebiniz alındı</h1>
-        <p>En geç 1 iş günü içinde sizi arayıp işin ayrıntılarını konuşacağız. Size uygun üreticileri biz bulacağız.</p>
+        <h1>{f('done_title')}</h1>
+        <p>{f('done_body')}</p>
         <p>
-          <Link to="/">Ana sayfaya dön</Link>
+          <Link to="/">{t('common.back_home')}</Link>
         </p>
       </div>
     );
@@ -77,70 +80,66 @@ export default function FirmLeadPage() {
 
   return (
     <div className="narrow wide">
-      <span className="eyebrow-inline">Firmalar için</span>
-      <h1>İşinizi anlatın, üreticiyi biz bulalım</h1>
-      <p className="muted">
-        Siparişiniz kapasitenizi mi aştı? Ürününüzü ve adedi yazın; demo, sözleşme, kalite kontrol ve ödeme güvencesiyle
-        işinizi evde iş imkanı arayan doğrulanmış üreticilere dağıtalım. Talep bırakmak ücretsizdir ve sizi bağlamaz.
-      </p>
+      <span className="eyebrow-inline">{f('eyebrow')}</span>
+      <h1>{f('title')}</h1>
+      <p className="muted">{f('intro')}</p>
 
       <form className="card form two-col" onSubmit={submit}>
-        <Field label="Firma adı">
+        <Field label={f('company')}>
           <input value={form.companyName} onChange={set('companyName')} autoComplete="organization" required />
         </Field>
-        <Field label="Yetkili ad soyad">
+        <Field label={f('contact')}>
           <input value={form.contactName} onChange={set('contactName')} autoComplete="name" required />
         </Field>
-        <Field label="Cep telefonu">
+        <Field label={t('auth.phone')}>
           <PhoneInput value={phone} onChange={setPhone} />
         </Field>
-        <Field label="Şehir">
+        <Field label={f('city')}>
           <input value={form.city} onChange={set('city')} required />
         </Field>
-        <Field label="İş türü">
+        <Field label={f('category')}>
           <select value={form.category} onChange={set('category')} required>
             <option value="" disabled>
-              Seçin
+              {f('select')}
             </option>
             {categories.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {t(`category.${c}`, { defaultValue: c })}
+              </option>
             ))}
           </select>
         </Field>
-        <Field label="Ne kadar acil?" hint="İsteğe bağlı">
+        <Field label={f('needed_by')} hint={t('common.optional')}>
           <input type="date" value={form.neededBy} onChange={set('neededBy')} />
         </Field>
-        <Field label="Ürün / iş tanımı" hint="Örn: akrilik iplikle 0-6 ay bebek patiği, iplik ve tarif bizden.">
+        <Field label={f('description')} hint={f('description_hint')}>
           <textarea value={form.productDescription} onChange={set('productDescription')} rows={4} required />
         </Field>
-        <Field label="Notlar" hint="İsteğe bağlı: kalite beklentisi, kargo, numune vb.">
+        <Field label={f('notes')} hint={f('notes_hint')}>
           <textarea value={form.notes} onChange={set('notes')} rows={4} />
         </Field>
-        <Field label="Adet">
+        <Field label={f('quantity')}>
           <input type="number" min={1} value={form.quantity} onChange={set('quantity')} required />
         </Field>
-        <Field label="Adet başı ödemeyi düşündüğünüz ücret (TL)" hint="İsteğe bağlı">
+        <Field label={f('target_price')} hint={t('common.optional')}>
           <input type="number" min={0.01} step="0.01" value={form.targetUnitPrice} onChange={set('targetUnitPrice')} />
         </Field>
 
         {total > 0 && (
           <div className="summary">
-            Tahmini iş büyüklüğü: <strong>{formatMoney(total)}</strong>
+            <Trans i18nKey="lead_form.estimate" values={{ amount: formatMoney(total) }} components={{ strong: <strong /> }} />
           </div>
         )}
 
         <label className="check full">
           <input type="checkbox" checked={kvkk} onChange={(e) => setKvkk(e.target.checked)} />
           <span>
-            <Link to="/kvkk" target="_blank">
-              KVKK aydınlatma metnini
-            </Link>{' '}
-            okudum; talebimle ilgili benimle iletişime geçilmesini kabul ediyorum.
+            <Trans i18nKey="lead_form.kvkk" components={{ lnk: <Link to="/kvkk" target="_blank" /> }} />
           </span>
         </label>
         <ErrorBox error={error} />
         <div className="row">
-          <button disabled={busy || !kvkk || !isValidPhone(phone)}>{busy ? 'Gönderiliyor…' : 'Talebi gönder'}</button>
+          <button disabled={busy || !kvkk || !isValidPhone(phone)}>{busy ? t('common.sending') : f('submit')}</button>
         </div>
       </form>
     </div>

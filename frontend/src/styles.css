@@ -36,7 +36,8 @@ pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospac
   border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
 }
 .brand { font-weight: 800; font-size: 1.4rem; color: var(--primary); text-decoration: none; letter-spacing: -0.04em; }
-.brand::after { content: '.'; color: #e0a030; }
+.topbar .brand { display: inline-flex; align-items: center; }
+.footer .brand-logo { margin-bottom: 0.25rem; }
 .topbar nav { display: flex; gap: 1.5rem; flex: 1; }
 .topbar nav a, .session a { color: var(--ink); text-decoration: none; padding: 0.25rem 0; font-weight: 500; }
 .topbar nav a:hover { color: var(--primary); }
