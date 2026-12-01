@@ -14,7 +14,7 @@ export default function Layout() {
     <div className="shell">
       {preLaunch && !user && (
         <div className="announce">
-          imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
+          Evde iş imkanı arıyorsan: imece açılışa hazırlanıyor. <Link to="/on-kayit">Ön kayıt ol</Link>, bölgende iş açılınca ilk sen haber al.
         </div>
       )}
       <header className="topbar">
@@ -67,7 +67,7 @@ export default function Layout() {
         <div className="footer-inner">
           <div>
             <span className="brand">imece</span>
-            <p className="muted small">Parça başı üretimi güvenle buluşturan platform.</p>
+            <p className="muted small">Evde iş imkanı ve parça başı üretimi güvenle buluşturan platform.</p>
           </div>
           <nav>
             <Link to="/ilanlar">İlanlar</Link>

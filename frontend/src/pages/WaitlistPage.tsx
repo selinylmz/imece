@@ -65,7 +65,7 @@ export default function WaitlistPage() {
 
   return (
     <div className="narrow">
-      <span className="eyebrow-inline">Ön kayıt</span>
+      <span className="eyebrow-inline">Evde iş imkanı · Ön kayıt</span>
       <h1>İş açıldığında ilk sen haber al</h1>
       <p className="muted">
         imece açılış hazırlığında. Bölgende senin yapabileceğin bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz. Ön kayıt

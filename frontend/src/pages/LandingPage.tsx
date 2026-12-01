@@ -69,15 +69,15 @@ export default function LandingPage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <span className="eyebrow">{preLaunch ? 'Çok yakında · Ön kayıt açık' : 'Parça başı üretimin güvenli adresi'}</span>
+            <span className="eyebrow">{preLaunch ? 'Evde iş imkanı · Ön kayıt açık' : 'Evde iş imkanı · Ödeme güvenceli'}</span>
             <h1>
               Atölyenin işi, evdeki emek.
               <br />
               <em>Güvenle buluşuyor.</em>
             </h1>
             <p className="lead">
-              imece; örgü, paketleme, nikah şekeri gibi parça başı işleri evden çalışan üreticilere dağıtır. Ödeme
-              işten önce güvenceye alınır, her iş sözleşmeyle yapılır.
+              imece, evde iş imkanı arayanlara örgü, paketleme, nikah şekeri gibi parça başı işler sunar. Ödeme işten
+              önce güvenceye alınır, her iş sözleşmeyle yapılır.
             </p>
             <div className="cta-row">
               <Link to={workerCta} className="button big">
