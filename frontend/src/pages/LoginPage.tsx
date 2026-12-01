@@ -62,7 +62,7 @@ export default function LoginPage() {
         <ErrorBox error={error} />
         <button disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
         <p className="muted">
-          Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link>
+          Evde iş imkanı mı arıyorsun? <Link to="/kayit">Kayıt ol</Link>
         </p>
       </form>
 

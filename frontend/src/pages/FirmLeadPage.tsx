@@ -81,7 +81,7 @@ export default function FirmLeadPage() {
       <h1>İşinizi anlatın, üreticiyi biz bulalım</h1>
       <p className="muted">
         Siparişiniz kapasitenizi mi aştı? Ürününüzü ve adedi yazın; demo, sözleşme, kalite kontrol ve ödeme güvencesiyle
-        işinizi doğrulanmış evden üreticilere dağıtalım. Talep bırakmak ücretsizdir ve sizi bağlamaz.
+        işinizi evde iş imkanı arayan doğrulanmış üreticilere dağıtalım. Talep bırakmak ücretsizdir ve sizi bağlamaz.
       </p>
 
       <form className="card form two-col" onSubmit={submit}>

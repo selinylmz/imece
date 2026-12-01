@@ -48,7 +48,7 @@ export default function RegisterPage() {
           </div>
           <p className="muted small">
             {kind === 'worker'
-              ? 'Evden parça başı iş alıp ödemenizi güvenle almak için.'
+              ? 'Evde iş imkanı: parça başı iş alıp ödemenizi güvenle almak için.'
               : 'Ek kapasite bulmak ve işlerinizi doğrulanmış üreticilere dağıtmak için. Firma hesapları yönetici onayından sonra ilan açabilir.'}
           </p>
           <div className="card">

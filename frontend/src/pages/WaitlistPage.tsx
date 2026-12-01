@@ -66,7 +66,7 @@ export default function WaitlistPage() {
   return (
     <div className="narrow">
       <span className="eyebrow-inline">Evde iş imkanı · Ön kayıt</span>
-      <h1>İş açıldığında ilk sen haber al</h1>
+      <h1>Evde iş imkanı açıldığında ilk sen haber al</h1>
       <p className="muted">
         imece açılış hazırlığında. Bölgende senin yapabileceğin bir iş açıldığında sana SMS veya WhatsApp ile haber vereceğiz. Ön kayıt
         ücretsizdir ve seni hiçbir şeye bağlamaz.
@@ -150,7 +150,7 @@ export default function WaitlistPage() {
 
 function ThankYou({ firstName, alreadyJoined }: { firstName: string; alreadyJoined?: boolean }) {
   const shareText = encodeURIComponent(
-    `Evden parça başı iş (örgü, paketleme…) için ön kayıt açılmış, ödeme işten önce güvenceye alınıyormuş: ${location.origin}/on-kayit`,
+    `Evde iş imkanı: örgü, paketleme gibi parça başı işler için ön kayıt açılmış, ödeme işten önce güvenceye alınıyormuş: ${location.origin}/on-kayit`,
   );
   return (
     <div className="narrow center">

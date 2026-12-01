@@ -27,7 +27,7 @@ export default function ListingsPage() {
         </div>
       )}
       <div className="page-head">
-        <h1>{preLaunch ? 'Örnek ilanlar' : 'Açık işler'}</h1>
+        <h1>{preLaunch ? 'Evde iş imkanı: örnek ilanlar' : 'Evde iş imkanı: açık işler'}</h1>
         <div className="filters">
           <input placeholder="Ara: patik, sabun…" value={search} onChange={(e) => setSearch(e.target.value)} />
           <select value={category} onChange={(e) => setCategory(e.target.value)}>

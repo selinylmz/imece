@@ -24,7 +24,7 @@ export default function Layout() {
         </NavLink>
         <nav>
           {!user && <a href="/#nasil-calisir">Nasıl çalışır</a>}
-          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">{preLaunch ? 'Örnek ilanlar' : 'İlanlar'}</NavLink>}
+          {(!user || user.role === 'Worker') && <NavLink to="/ilanlar">Evde iş ilanları</NavLink>}
           {!user && preLaunch && <NavLink to="/firma-talep">Firmalar için</NavLink>}
           {user?.role === 'Worker' && <NavLink to="/islerim">İşlerim</NavLink>}
           {user?.role === 'Firm' && <NavLink to="/firma/ilanlar">İlanlarım</NavLink>}

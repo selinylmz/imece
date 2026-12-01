@@ -94,7 +94,7 @@ export default function ListingDetailPage() {
       {preLaunch ? (
         <aside className="card">
           <span className="tag sample">Örnek ilan</span>
-          <h2>Bu tür işler ilgini çekiyor mu?</h2>
+          <h2>Bu evde iş imkanı ilgini çekiyor mu?</h2>
           <p className="muted small">
             Bu bir örnek ilandır; platform açılış hazırlığında. Ön kayıt olursan bölgende bu tür bir iş açıldığında sana
             SMS veya WhatsApp ile ilk biz haber veririz. Ücretsizdir, seni hiçbir şeye bağlamaz.

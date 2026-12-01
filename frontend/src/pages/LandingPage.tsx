@@ -69,11 +69,11 @@ export default function LandingPage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <span className="eyebrow">{preLaunch ? 'Evde iş imkanı · Ön kayıt açık' : 'Evde iş imkanı · Ödeme güvenceli'}</span>
+            <span className="eyebrow">{preLaunch ? 'Atölyenin işi, evdeki emek · Ön kayıt açık' : 'Atölyenin işi, evdeki emek'}</span>
             <h1>
-              Atölyenin işi, evdeki emek.
+              Evde iş imkanı,
               <br />
-              <em>Güvenle buluşuyor.</em>
+              <em>ödemen güvencede.</em>
             </h1>
             <p className="lead">
               imece, evde iş imkanı arayanlara örgü, paketleme, nikah şekeri gibi parça başı işler sunar. Ödeme işten
@@ -133,7 +133,7 @@ export default function LandingPage() {
       {/* ---------- Nasıl çalışır ---------- */}
       <section className="band" id="nasil-calisir">
         <div className="wrap">
-          <h2>Nasıl çalışır?</h2>
+          <h2>Evde iş imkanı nasıl çalışır?</h2>
           <div className="switch" role="tablist">
             <button role="tab" aria-selected={audience === 'worker'} onClick={() => setAudience('worker')}>
               Üreticiysen
@@ -158,7 +158,7 @@ export default function LandingPage() {
       <section className="wrap">
         <div className="section-head">
           <div>
-            <h2>{preLaunch ? 'Örnek ilanlar' : 'Şu an açık işler'}</h2>
+            <h2>{preLaunch ? 'Evde iş imkanı: örnek ilanlar' : 'Evde iş imkanı: şu an açık işler'}</h2>
             <p className="muted">{preLaunch ? 'Açılışta platformda bunlara benzer işler olacak.' : 'Platformdaki gerçek ilanlar.'}</p>
           </div>
           <Link to="/ilanlar">Tüm ilanları gör →</Link>
@@ -194,7 +194,7 @@ export default function LandingPage() {
       {/* ---------- Karşılaştırma ---------- */}
       <section className="band">
         <div className="wrap">
-          <h2>Gruplarda iş bulmaktan farkı ne?</h2>
+          <h2>Gruplarda evde iş imkanı aramaktan farkı ne?</h2>
           <p className="muted">Bu iş bugün sosyal medya gruplarında yürüyor. imece eksik olan güveni ekliyor.</p>
           <div className="compare">
             <div className="compare-row head">
@@ -215,7 +215,7 @@ export default function LandingPage() {
 
       {/* ---------- SSS ---------- */}
       <section className="wrap faq">
-        <h2>Sık sorulan sorular</h2>
+        <h2>Evde iş imkanı hakkında sık sorulan sorular</h2>
         {faqs.map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
@@ -227,7 +227,7 @@ export default function LandingPage() {
       {/* ---------- Son çağrı ---------- */}
       <section className="final-cta">
         <div className="wrap">
-          <h2>Evden kazanmaya ya da kapasiteni büyütmeye bugün başla.</h2>
+          <h2>Evde iş imkanıyla kazanmaya ya da kapasiteni büyütmeye bugün başla.</h2>
           <div className="cta-row center">
             <Link to={workerCta} className="button big light">
               Üretici olarak katıl
