@@ -11,4 +11,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
     <PackageReference Include="RabbitMQ.Client" Version="7.*" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Örnek ilanların fotoğrafları (serbest lisanslı, kaynakları SampleImages/KAYNAKLAR.md) -->
+    <EmbeddedResource Include="Persistence\SampleImages\*.jpg" LogicalName="SampleImages.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

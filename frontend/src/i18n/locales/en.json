@@ -896,6 +896,7 @@
     "gallery_alt": "{{title}} — photo {{n}}",
     "show": "Show photo {{n}}",
     "count_one": "{{count}} photo",
-    "count_other": "{{count}} photos"
+    "count_other": "{{count}} photos",
+    "credit": "Photo:"
   }
 }

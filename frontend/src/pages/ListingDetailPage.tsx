@@ -73,7 +73,7 @@ export default function ListingDetailPage() {
   return (
     <div className="detail">
       <section className="card">
-        <ListingGallery imageIds={l.imageIds} title={l.title} />
+        <ListingGallery imageIds={l.imageIds} title={l.title} credits={l.imageCredits} />
         <span className="tag">{t(`category.${l.category}`, { defaultValue: l.category })}</span>
         <h1>{l.title}</h1>
         <p className="muted">

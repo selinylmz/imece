@@ -1,4 +1,5 @@
 using Imece.Application.Abstractions;
+using Imece.Domain.Files;
 using Imece.Domain.Listings;
 using Imece.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -6,13 +7,77 @@ using Microsoft.Extensions.Logging;
 
 namespace Imece.Infrastructure.Persistence;
 
-/// <summary>Geliştirme / demo verisi. Yalnızca Development ortamında ve boş veritabanında çalışır.</summary>
+/// <summary>Geliştirme / demo verisi. Yalnızca Development ortamında çalışır; kullanıcılar ve ilanlar boş veritabanına bir kez yüklenir.</summary>
 public sealed class DbSeeder(AppDbContext db, IPasswordHasher hasher, ISensitiveDataProtector protector, IClock clock,
-    ILogger<DbSeeder> logger)
+    IFileStorage storage, ILogger<DbSeeder> logger)
 {
+    private sealed record SampleImage(string File, string Credit, string SourceUrl);
+
+    /// <summary>
+    /// Örnek ilanların fotoğrafları (serbest lisanslı, Wikimedia Commons). Lisans gereği fotoğrafçı ve lisans
+    /// ilan detayında görselin altında gösterilir. Ayrıntı: Persistence/SampleImages/KAYNAKLAR.md
+    /// </summary>
+    private static readonly Dictionary<string, SampleImage[]> SampleImages = new()
+    {
+        ["Örgü bebek patiği"] =
+        [
+            new("patik-1.jpg", "Aine D · CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Pink_booties_-_Flickr_-_Aine_D.jpg"),
+            new("patik-2.jpg", "normanack · CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Knit_baby_booties_-_Flickr_-_normanack.jpg"),
+            new("patik-3.jpg", "Natalia Wilson · CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:EZ_baby_bootees.jpg"),
+        ],
+        ["El yapımı sabun paketleme"] =
+        [
+            new("sabun-1.jpg", "Malene Thyssen · CC BY 2.5", "https://commons.wikimedia.org/wiki/File:Handmade_soap.jpg"),
+            new("sabun-2.jpg", "Oystercard · CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Aleppo_soap_for_sale_in_Mardin,_Turkey.jpg"),
+        ],
+        ["Nikah şekeri hazırlama"] =
+        [
+            new("seker-1.jpg", "Itzuvit · CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Drag%C3%A9e_2011.jpg"),
+            new("seker-2.jpg", "Missgmatthews · CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Rustic_Wedding_Favour.jpg"),
+            new("seker-3.jpg", "Missgmatthews · CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Wedding_Favour.jpg"),
+        ],
+    };
+
     public async Task SeedAsync(CancellationToken ct = default)
     {
-        if (await db.Users.AnyAsync(ct)) return;
+        if (!await db.Users.AnyAsync(ct)) await SeedUsersAndListingsAsync(ct);
+        await SeedSampleImagesAsync(ct);
+    }
+
+    /// <summary>Fotoğrafı olmayan örnek ilanlara fotoğraflarını ekler (önceden kurulmuş veritabanlarında da çalışır).</summary>
+    private async Task SeedSampleImagesAsync(CancellationToken ct)
+    {
+        var titles = SampleImages.Keys.ToList();
+        var listings = await db.Listings.Where(l => titles.Contains(l.Title)).ToListAsync(ct);
+        var assembly = typeof(DbSeeder).Assembly;
+        var added = 0;
+
+        foreach (var listing in listings.Where(l => l.ImageIds.Count == 0 && l.Status == ListingStatus.Published))
+        {
+            var ids = new List<Guid>();
+            foreach (var image in SampleImages[listing.Title])
+            {
+                await using var resource = assembly.GetManifestResourceStream($"SampleImages.{image.File}");
+                if (resource is null) { logger.LogWarning("Örnek görsel bulunamadı: {File}", image.File); continue; }
+
+                var file = StoredFile.Create(listing.FirmId, "image/jpeg", resource.Length, clock.UtcNow);
+                file.SetCredit(image.Credit, image.SourceUrl);
+                file.Attach(clock.UtcNow);
+                await storage.SaveAsync(file.Id, resource, ct);
+                db.StoredFiles.Add(file);
+                ids.Add(file.Id);
+            }
+            listing.ReplaceImages(ids);
+            added += ids.Count;
+        }
+
+        if (added == 0) return;
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Örnek ilanlara {Count} fotoğraf eklendi", added);
+    }
+
+    private async Task SeedUsersAndListingsAsync(CancellationToken ct)
+    {
 
         var admin = User.CreateAdmin("5000000000", "Platform Yöneticisi");
         admin.SetPasswordHash(hasher.Hash("Admin123!"));

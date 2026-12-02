@@ -41,6 +41,8 @@ export interface Listing {
   recipeUrl: string | null;
   /** Görsel kimlikleri; ilki kapak. Adres için images.ts → imageUrl(id) */
   imageIds: string[];
+  /** Kaynak gösterilmesi gereken (serbest lisanslı) görseller: görsel kimliği → fotoğrafçı ve lisans. */
+  imageCredits?: Record<string, { credit: string; sourceUrl: string | null }>;
   totalQuantity: number;
   assignedQuantity: number;
   remainingQuantity: number;

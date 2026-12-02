@@ -896,6 +896,7 @@
     "gallery_alt": "{{title}} — görsel {{n}}",
     "show": "{{n}}. görseli göster",
     "count_one": "{{count}} görsel",
-    "count_other": "{{count}} görsel"
+    "count_other": "{{count}} görsel",
+    "credit": "Fotoğraf:"
   }
 }

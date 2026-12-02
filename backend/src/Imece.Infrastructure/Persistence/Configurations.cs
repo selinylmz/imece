@@ -62,6 +62,8 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<Imece.D
         b.ToTable("StoredFiles");
         b.HasKey(x => x.Id);
         b.Property(x => x.ContentType).HasMaxLength(50).IsRequired();
+        b.Property(x => x.Credit).HasMaxLength(300);
+        b.Property(x => x.SourceUrl).HasMaxLength(500);
         b.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => new { x.OwnerId, x.CreatedAt });
         // Temizlik işi: sahipsiz ve eski dosyalar

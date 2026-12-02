@@ -31,17 +31,38 @@ export function ListingCover({ imageIds, title, category }: { imageIds: string[]
 }
 
 /** İlan detayındaki galeri: büyük görsel + küçük resimler. Büyük görsele tıklayınca tam boyutu yeni sekmede açılır. */
-export function ListingGallery({ imageIds, title }: { imageIds: string[]; title: string }) {
+export function ListingGallery({
+  imageIds,
+  title,
+  credits = {},
+}: {
+  imageIds: string[];
+  title: string;
+  credits?: Record<string, { credit: string; sourceUrl: string | null }>;
+}) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
   if (imageIds.length === 0) return null;
   const current = imageIds[Math.min(active, imageIds.length - 1)];
+  const credit = credits[current];
 
   return (
     <div className="gallery">
       <a href={imageUrl(current)} target="_blank" rel="noreferrer" className="gallery-main">
         <img src={imageUrl(current)} alt={t('images.gallery_alt', { title, n: active + 1 })} />
       </a>
+      {credit && (
+        <p className="image-credit">
+          {t('images.credit')}{' '}
+          {credit.sourceUrl ? (
+            <a href={credit.sourceUrl} target="_blank" rel="noreferrer">
+              {credit.credit}
+            </a>
+          ) : (
+            credit.credit
+          )}
+        </p>
+      )}
       {imageIds.length > 1 && (
         <div className="gallery-thumbs" role="tablist">
           {imageIds.map((id, i) => (

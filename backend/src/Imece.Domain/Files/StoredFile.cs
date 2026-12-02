@@ -18,7 +18,21 @@ public sealed class StoredFile : Entity
     public DateTime CreatedAt { get; private set; }
     public DateTime? AttachedAt { get; private set; }
 
+    /// <summary>
+    /// Başkasına ait, serbest lisanslı bir görselse (örn. Creative Commons) fotoğrafçı ve lisans
+    /// ("Aine D · CC BY-SA 2.0"). Bu lisanslar görselin yanında kaynak gösterilmesini şart koşar.
+    /// Firmaların kendi yüklediği görsellerde boştur.
+    /// </summary>
+    public string? Credit { get; private set; }
+    public string? SourceUrl { get; private set; }
+
     private StoredFile() { }
+
+    public void SetCredit(string credit, string sourceUrl)
+    {
+        Credit = credit;
+        SourceUrl = sourceUrl;
+    }
 
     public static StoredFile Create(Guid ownerId, string contentType, long sizeBytes, DateTime now) => new()
     {
