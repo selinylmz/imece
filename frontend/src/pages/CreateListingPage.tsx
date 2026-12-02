@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { listingApi, type CreateListingInput } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import ImagePicker from '../components/ImagePicker';
 import { ErrorBox, Field } from '../components/ui';
 import { formatMoney } from '../format';
 import { usePlatform } from '../platform';
@@ -31,6 +32,8 @@ export default function CreateListingPage() {
   });
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [imageIds, setImageIds] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -45,7 +48,7 @@ export default function CreateListingPage() {
       category: form.category,
       city: form.city || null,
       recipeUrl: form.recipeUrl || null,
-      imageUrl: null,
+      imageIds,
       totalQuantity: Number(form.totalQuantity),
       unitPrice: Number(form.unitPrice),
       minPerWorker: Number(form.minPerWorker),
@@ -89,6 +92,11 @@ export default function CreateListingPage() {
         <Field label={f('description')}>
           <textarea value={form.description} onChange={set('description')} rows={4} required />
         </Field>
+        <div className="field full">
+          <span>{f('images')}</span>
+          <small className="muted">{f('images_hint')}</small>
+          <ImagePicker onChange={setImageIds} onBusyChange={setUploading} />
+        </div>
         <Field label={f('quality')} hint={f('quality_hint')}>
           <textarea value={form.qualityCriteria} onChange={set('qualityCriteria')} rows={4} required />
         </Field>
@@ -128,8 +136,8 @@ export default function CreateListingPage() {
         </div>
         <ErrorBox error={error} />
         <div className="row">
-          <button disabled={busy}>{f('publish')}</button>
-          <button type="button" className="secondary" disabled={busy} onClick={(e) => submit(e, false)}>
+          <button disabled={busy || uploading}>{uploading ? t('images.wait') : f('publish')}</button>
+          <button type="button" className="secondary" disabled={busy || uploading} onClick={(e) => submit(e, false)}>
             {f('save_draft')}
           </button>
         </div>

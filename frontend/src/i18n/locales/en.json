@@ -79,7 +79,10 @@
         "not_open": "The listing is not open for applications.",
         "quantity_out_of_range": "The committed quantity must be between {{min}} and {{max}}.",
         "insufficient_quantity": "Only {{remaining}} pieces are left in this listing.",
-        "invalid_release": "Invalid return quantity."
+        "invalid_release": "Invalid return quantity.",
+        "too_many_images": "A listing can have at most {{max}} photos.",
+        "duplicate_image": "The same photo cannot be added twice.",
+        "invalid_image": "One of the photos could not be found. Please remove it and upload it again."
       },
       "assignment": {
         "already_applied": "You have already applied to this listing.",
@@ -151,6 +154,13 @@
         "description_required": "Briefly describe the product.",
         "quantity": "Invalid quantity.",
         "code_format": "The code must be 6 digits."
+      },
+      "file": {
+        "empty": "The file is empty.",
+        "too_large": "A photo can be at most {{maxMb}} MB.",
+        "unsupported_type": "Only JPG, PNG or WebP images can be uploaded.",
+        "upload_limit": "You have uploaded too many photos. Please try again later.",
+        "not_found": "Photo not found."
       }
     },
     "validation": {
@@ -611,7 +621,9 @@
       "recipe": "Pattern / instructions link (optional)",
       "summary": "Job value: <strong>{{amount}}</strong>. Payment is held, together with the platform commission, after each maker's contract is signed.",
       "publish": "Publish",
-      "save_draft": "Save draft"
+      "save_draft": "Save draft",
+      "images": "Product photos",
+      "images_hint": "Add photos of the finished product (front, back, close-up). Makers apply more accurately when they can see the work, and there are fewer disputes at demo and delivery."
     },
     "manage": {
       "meta": "{{status}} · {{price}} / piece · Due {{date}}",
@@ -622,7 +634,10 @@
       "progress": "{{assigned}} / {{total}} pcs assigned · {{remaining}} pcs open",
       "applications": "Applications and assignments ({{count}})",
       "empty": "No applications yet.",
-      "closed": "Closed applications ({{count}})"
+      "closed": "Closed applications ({{count}})",
+      "images_title": "Product photos",
+      "images_save": "Save photos",
+      "images_saved": "Photos saved."
     }
   },
   "admin": {
@@ -866,5 +881,21 @@
       "title": "imece",
       "description": "imece"
     }
+  },
+  "images": {
+    "add": "Add photo",
+    "hint": "JPG, PNG or WebP · up to {{max}} photos · the first one is the cover. Photos are resized and location data is removed before upload.",
+    "cover": "Cover",
+    "make_cover": "Make cover",
+    "remove": "Remove photo",
+    "uploading": "Uploading…",
+    "wait": "Uploading photos…",
+    "unsupported": "This file could not be opened. Please choose a JPG, PNG or WebP image.",
+    "preview_alt": "Photo {{n}}",
+    "cover_alt": "{{title}} — sample product photo",
+    "gallery_alt": "{{title}} — photo {{n}}",
+    "show": "Show photo {{n}}",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos"
   }
 }

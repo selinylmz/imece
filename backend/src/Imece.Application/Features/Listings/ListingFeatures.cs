@@ -1,6 +1,7 @@
 using FluentValidation;
 using Imece.Application.Abstractions;
 using Imece.Application.Common;
+using Imece.Application.Features.Files;
 using Imece.Domain.Listings;
 using Imece.Domain.Users;
 using MediatR;
@@ -10,7 +11,7 @@ namespace Imece.Application.Features.Listings;
 
 public sealed record ListingDto(
     Guid Id, Guid FirmId, string FirmName, double? FirmRating, string Title, string Description, string Category,
-    string? City, string? RecipeUrl, string? ImageUrl, int TotalQuantity, int AssignedQuantity, int RemainingQuantity,
+    string? City, string? RecipeUrl, IReadOnlyList<Guid> ImageIds, int TotalQuantity, int AssignedQuantity, int RemainingQuantity,
     decimal UnitPrice, int MinPerWorker, int MaxPerWorker, DateOnly Deadline, string QualityCriteria,
     string ShippingPayer, int AcceptanceDays, string Status, DateTime CreatedAt);
 
@@ -22,7 +23,7 @@ internal static class ListingProjection
         select new ListingDto(
             l.Id, l.FirmId, f.CompanyName ?? f.FullName,
             db.Ratings.Where(r => r.ToUserId == l.FirmId).Average(r => (double?)r.Score),
-            l.Title, l.Description, l.Category, l.City, l.RecipeUrl, l.ImageUrl,
+            l.Title, l.Description, l.Category, l.City, l.RecipeUrl, l.ImageIds,
             l.TotalQuantity, l.AssignedQuantity, l.TotalQuantity - l.AssignedQuantity,
             l.UnitPrice, l.MinPerWorker, l.MaxPerWorker, l.Deadline, l.QualityCriteria,
             l.ShippingPayer.ToString(), l.AcceptanceDays, l.Status.ToString(), l.CreatedAt);
@@ -31,7 +32,7 @@ internal static class ListingProjection
 // ---------------- İlan oluşturma ----------------
 
 public sealed record CreateListingCommand(
-    string Title, string Description, string Category, string? City, string? RecipeUrl, string? ImageUrl,
+    string Title, string Description, string Category, string? City, string? RecipeUrl, IReadOnlyList<Guid>? ImageIds,
     int TotalQuantity, decimal UnitPrice, int MinPerWorker, int MaxPerWorker, DateOnly Deadline,
     string QualityCriteria, ShippingPayer ShippingPayer, int AcceptanceDays, bool PublishNow)
     : IRequest<Guid>, IRequireRole
@@ -61,7 +62,11 @@ public sealed class CreateListingHandler(IAppDbContext db, ICurrentUser current,
         var firm = await db.Users.FindAsync([current.UserId], ct) ?? throw new NotFoundException("Firma", current.UserId);
         if (!firm.IsApproved) throw new ForbiddenException("Firma hesabınız henüz yönetici tarafından onaylanmadı.", "firm.not_approved");
 
-        var listing = Listing.Create(firm.Id, c.Title.Trim(), c.Description, c.Category, c.City, c.RecipeUrl, c.ImageUrl,
+        var imageIds = c.ImageIds ?? [];
+        // Sayı/tekrar kuralı domain'de (Listing.Create); sahiplik kontrolü burada, çünkü veritabanı gerekir.
+        await ListingImageBinder.AttachAsync(db, firm.Id, imageIds, clock.UtcNow, null, ct);
+
+        var listing = Listing.Create(firm.Id, c.Title.Trim(), c.Description, c.Category, c.City, c.RecipeUrl, imageIds,
             c.TotalQuantity, c.UnitPrice, c.MinPerWorker, c.MaxPerWorker, c.Deadline, c.QualityCriteria,
             c.ShippingPayer, c.AcceptanceDays, clock.Today);
         if (c.PublishNow) listing.Publish();
@@ -104,6 +109,30 @@ public sealed class ListingStateHandlers(IAppDbContext db, ICurrentUser current)
         var listing = await db.Listings.FindAsync([id], ct) ?? throw new NotFoundException("İlan", id);
         if (listing.FirmId != current.UserId) throw new ForbiddenException();
         return listing;
+    }
+}
+
+// ---------------- Görselleri güncelleme ----------------
+
+/// <summary>Görsel ekleme, çıkarma ve sıralama tek istekte: istenen son liste gönderilir (ilki kapak).</summary>
+public sealed record UpdateListingImagesCommand(Guid ListingId, IReadOnlyList<Guid> ImageIds) : IRequest, IRequireRole
+{
+    public UserRole RequiredRole => UserRole.Firm;
+}
+
+public sealed class UpdateListingImagesHandler(IAppDbContext db, ICurrentUser current, IClock clock)
+    : IRequestHandler<UpdateListingImagesCommand>
+{
+    public async Task Handle(UpdateListingImagesCommand c, CancellationToken ct)
+    {
+        var listing = await db.Listings.FindAsync([c.ListingId], ct) ?? throw new NotFoundException("İlan", c.ListingId);
+        if (listing.FirmId != current.UserId) throw new ForbiddenException();
+
+        var before = listing.ImageIds.ToList();
+        await ListingImageBinder.AttachAsync(db, listing.FirmId, c.ImageIds, clock.UtcNow, before, ct);
+        listing.ReplaceImages(c.ImageIds);
+        await ListingImageBinder.DetachAsync(db, before.Except(c.ImageIds), ct);
+        await db.SaveChangesAsync(ct);
     }
 }
 

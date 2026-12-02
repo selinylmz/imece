@@ -10,7 +10,7 @@ public class ListingTests
     private static readonly DateOnly Today = new(2026, 12, 1);
 
     private static Listing Create(int total = 100) =>
-        Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, null, total, 5m, 10, total, Today.AddDays(10),
+        Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, [], total, 5m, 10, total, Today.AddDays(10),
             "q", ShippingPayer.Firm, 3, Today);
 
     [Fact]
@@ -41,7 +41,7 @@ public class ListingTests
     public void Deadline_must_be_in_future()
     {
         Assert.Throws<DomainException>(() =>
-            Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, null, 100, 5m, 10, 100, Today,
+            Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, [], 100, 5m, 10, 100, Today,
                 "q", ShippingPayer.Firm, 3, Today));
     }
 }
@@ -111,5 +111,46 @@ public class UserTests
         Assert.False(firm.IsApproved);
         firm.ApproveFirm();
         Assert.True(firm.IsApproved);
+    }
+}
+
+public class ListingImageTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 1);
+
+    private static Listing Create() =>
+        Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, [], 100, 5m, 10, 100, Today.AddDays(10),
+            "q", ShippingPayer.Firm, 3, Today);
+
+    [Fact]
+    public void Listing_accepts_up_to_six_distinct_images_and_keeps_their_order()
+    {
+        var ids = Enumerable.Range(0, Listing.MaxImages).Select(_ => Guid.NewGuid()).ToList();
+        var listing = Listing.Create(Guid.NewGuid(), "t", "d", "c", null, null, ids, 100, 5m, 10, 100, Today.AddDays(10),
+            "q", ShippingPayer.Firm, 3, Today);
+        Assert.Equal(ids, listing.ImageIds);
+
+        var reordered = new List<Guid> { ids[2], ids[0] };
+        listing.ReplaceImages(reordered);
+        Assert.Equal(reordered, listing.ImageIds); // ilki kapak
+    }
+
+    [Fact]
+    public void Listing_rejects_too_many_or_duplicate_images()
+    {
+        var listing = Create();
+        var tooMany = Enumerable.Range(0, Listing.MaxImages + 1).Select(_ => Guid.NewGuid()).ToList();
+        Assert.Equal("listing.too_many_images", Assert.Throws<DomainException>(() => listing.ReplaceImages(tooMany)).Code);
+
+        var id = Guid.NewGuid();
+        Assert.Equal("listing.duplicate_image", Assert.Throws<DomainException>(() => listing.ReplaceImages([id, id])).Code);
+    }
+
+    [Fact]
+    public void Images_of_a_cancelled_listing_cannot_be_changed()
+    {
+        var listing = Create();
+        listing.Cancel();
+        Assert.Throws<DomainException>(() => listing.ReplaceImages([Guid.NewGuid()]));
     }
 }

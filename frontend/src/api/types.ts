@@ -39,7 +39,8 @@ export interface Listing {
   category: string;
   city: string | null;
   recipeUrl: string | null;
-  imageUrl: string | null;
+  /** Görsel kimlikleri; ilki kapak. Adres için images.ts → imageUrl(id) */
+  imageIds: string[];
   totalQuantity: number;
   assignedQuantity: number;
   remainingQuantity: number;

@@ -59,7 +59,7 @@ export interface CreateListingInput {
   category: string;
   city: string | null;
   recipeUrl: string | null;
-  imageUrl: string | null;
+  imageIds: string[];
   totalQuantity: number;
   unitPrice: number;
   minPerWorker: number;
@@ -78,10 +78,24 @@ export const listingApi = {
   mine: () => data<Listing[]>(http.get('/listings/mine')),
   create: (body: CreateListingInput) => data<{ id: string }>(http.post('/listings', body)),
   publish: (id: string) => http.post(`/listings/${id}/publish`),
+  updateImages: (id: string, imageIds: string[]) => http.put(`/listings/${id}/images`, { imageIds }),
   cancel: (id: string) => http.post(`/listings/${id}/cancel`),
   assignments: (id: string) => data<Assignment[]>(http.get(`/listings/${id}/assignments`)),
   apply: (id: string, quantity: number, note: string) =>
     data<{ id: string }>(http.post(`/listings/${id}/apply`, { quantity, note })),
+};
+
+export const fileApi = {
+  /** Görseli yükler; dönen kimlik ilan kaydedilirken gönderilir. onProgress: 0–1 arası. */
+  uploadListingImage: (image: Blob, onProgress?: (ratio: number) => void) => {
+    const form = new FormData();
+    form.append('file', image, 'image.jpg');
+    return data<{ id: string; contentType: string; sizeBytes: number }>(
+      http.post('/files/listing-images', form, {
+        onUploadProgress: (e) => e.total && onProgress?.(e.loaded / e.total),
+      }),
+    );
+  },
 };
 
 export const assignmentApi = {

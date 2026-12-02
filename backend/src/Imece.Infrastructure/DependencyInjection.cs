@@ -40,6 +40,9 @@ public static class DependencyInjection
         services.AddScoped<ISensitiveDataProtector, SensitiveDataProtector>();
         services.AddScoped<IPaymentGateway, FakeEscrowPaymentGateway>();
         services.AddScoped<ISmsSender, LoggingSmsSender>();
+        services.Configure<FileStorageOptions>(config.GetSection(FileStorageOptions.Section));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddHostedService<OrphanFileCleanupJob>();
 
         services.AddSingleton<RabbitMqConnection>();
         services.AddHostedService<OutboxPublisher>();

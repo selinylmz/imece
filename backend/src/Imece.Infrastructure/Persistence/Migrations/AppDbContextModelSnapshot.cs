@@ -156,6 +156,48 @@ namespace Imece.Infrastructure.Persistence.Migrations
                     b.ToTable("assignments", "core");
                 });
 
+            modelBuilder.Entity("Imece.Domain.Files.StoredFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("AttachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("attached_at");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stored_files");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_stored_files_created_at")
+                        .HasFilter("attached_at IS NULL");
+
+                    b.HasIndex("OwnerId", "CreatedAt")
+                        .HasDatabaseName("ix_stored_files_owner_id_created_at");
+
+                    b.ToTable("stored_files", "core");
+                });
+
             modelBuilder.Entity("Imece.Domain.Growth.FirmLead", b =>
                 {
                     b.Property<Guid>("Id")
@@ -479,10 +521,10 @@ namespace Imece.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("firm_id");
 
-                    b.Property<string>("ImageUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("image_url");
+                    b.PrimitiveCollection<Guid[]>("ImageIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("image_ids");
 
                     b.Property<int>("MaxPerWorker")
                         .HasColumnType("integer")
@@ -1036,6 +1078,16 @@ namespace Imece.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_assignments_users_worker_id");
+                });
+
+            modelBuilder.Entity("Imece.Domain.Files.StoredFile", b =>
+                {
+                    b.HasOne("Imece.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stored_files_users_owner_id");
                 });
 
             modelBuilder.Entity("Imece.Domain.Listings.Listing", b =>

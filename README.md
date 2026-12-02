@@ -57,6 +57,12 @@ flowchart LR
   için). IBAN, ASP.NET Data Protection ile şifrelenir; anahtarlar veritabanında saklanır.
 - **İş kuralları domain'de:** 18 yaş sınırı, TC kimlik checksum'ı, kişi başı min/maks adet, kısmi redde
   gerekçe zorunluluğu, kabul süresi dolunca otomatik kabul (arka plan işi), komisyonun firmadan alınması.
+- **İlan görselleri:** Görsel form kaydedilmeden önce yüklenir, ilana yalnızca kimliği bağlanır (en fazla 6, ilki kapak).
+  Tarayıcı fotoğrafı 1600 piksele küçültüp JPEG olarak yeniden kodlar; böylece telefon fotoğrafındaki GPS konumu
+  (EXIF) silinir. Sunucu dosya türünü uzantıya değil **ilk baytlarına** bakarak belirler (adı .jpg olan bir script kabul
+  edilmez), firma başına günlük sınır uygular ve dosyayı `nosniff` + kısıtlı CSP ile sunar. Depolama `IFileStorage`
+  portunun arkasındadır (şimdilik yerel disk / Docker volume, ileride S3 uyumlu depolama). 24 saat içinde ilana
+  bağlanmayan görseller arka plan işiyle silinir.
 - **Tek hata biçimi:** İki servis de RFC 7807 ProblemDetails döner; ön yüz hatayı tek fonksiyonla gösterir.
 
 ## Çalıştırma

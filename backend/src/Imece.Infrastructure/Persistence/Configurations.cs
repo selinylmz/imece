@@ -43,7 +43,7 @@ internal sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         b.Property(x => x.Category).HasMaxLength(60).IsRequired();
         b.Property(x => x.City).HasMaxLength(60);
         b.Property(x => x.RecipeUrl).HasMaxLength(500);
-        b.Property(x => x.ImageUrl).HasMaxLength(500);
+        b.PrimitiveCollection(x => x.ImageIds).HasColumnType("uuid[]").IsRequired(); // PostgreSQL dizisi; sıra = görsel sırası
         b.Property(x => x.QualityCriteria).HasMaxLength(2000).IsRequired();
         b.Property(x => x.UnitPrice).HasPrecision(12, 2);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
@@ -52,6 +52,20 @@ internal sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         b.Property<uint>("Version").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
         b.HasOne<User>().WithMany().HasForeignKey(x => x.FirmId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => new { x.Status, x.Deadline });
+    }
+}
+
+internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<Imece.Domain.Files.StoredFile>
+{
+    public void Configure(EntityTypeBuilder<Imece.Domain.Files.StoredFile> b)
+    {
+        b.ToTable("StoredFiles");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.ContentType).HasMaxLength(50).IsRequired();
+        b.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => new { x.OwnerId, x.CreatedAt });
+        // Temizlik işi: sahipsiz ve eski dosyalar
+        b.HasIndex(x => x.CreatedAt).HasFilter("attached_at IS NULL");
     }
 }
 

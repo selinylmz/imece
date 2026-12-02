@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
+import { ListingCover } from '../components/ListingImages';
 import { ErrorBox, Stars } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
@@ -53,6 +54,7 @@ export default function ListingsPage() {
       <div className="grid">
         {listings.data?.map((l) => (
           <Link key={l.id} to={`/ilanlar/${l.id}`} className="card listing">
+            <ListingCover imageIds={l.imageIds} title={l.title} category={l.category} />
             <span className="tag">{t(`category.${l.category}`, { defaultValue: l.category })}</span>
             {preLaunch && <span className="tag sample">{t('common.sample_listing')}</span>}
             <h3>{l.title}</h3>

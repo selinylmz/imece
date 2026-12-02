@@ -30,6 +30,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IPublis
     public DbSet<Domain.Growth.WaitlistEntry> WaitlistEntries => Set<Domain.Growth.WaitlistEntry>();
     public DbSet<Domain.Growth.FirmLead> FirmLeads => Set<Domain.Growth.FirmLead>();
     public DbSet<Domain.Growth.LandingVisit> LandingVisits => Set<Domain.Growth.LandingVisit>();
+    public DbSet<Domain.Files.StoredFile> StoredFiles => Set<Domain.Files.StoredFile>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

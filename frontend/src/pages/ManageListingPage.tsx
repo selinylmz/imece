@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
 import AssignmentCard from '../components/AssignmentCard';
+import ListingImageEditor from '../components/ListingImageEditor';
 import { ActionButton, ErrorBox } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
 
@@ -57,6 +58,8 @@ export default function ManageListingPage() {
       <p className="muted">
         {t('firm.manage.progress', { assigned: l.assignedQuantity, total: l.totalQuantity, remaining: l.remainingQuantity })}
       </p>
+
+      {['Draft', 'Published', 'Full'].includes(l.status) && <ListingImageEditor key={l.id} listing={l} onSaved={refresh} />}
 
       <ErrorBox error={assignments.error} />
       <h2>{t('firm.manage.applications', { count: active.length })}</h2>

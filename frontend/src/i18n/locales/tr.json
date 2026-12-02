@@ -79,7 +79,10 @@
         "not_open": "İlan başvuruya açık değil.",
         "quantity_out_of_range": "Taahhüt edilen adet {{min}} ile {{max}} arasında olmalı.",
         "insufficient_quantity": "İlanda yalnızca {{remaining}} adet kaldı.",
-        "invalid_release": "Geçersiz iade adedi."
+        "invalid_release": "Geçersiz iade adedi.",
+        "too_many_images": "Bir ilana en fazla {{max}} görsel eklenebilir.",
+        "duplicate_image": "Aynı görsel birden fazla kez eklenemez.",
+        "invalid_image": "Görsellerden biri bulunamadı. Lütfen kaldırıp yeniden yükleyin."
       },
       "assignment": {
         "already_applied": "Bu ilana zaten başvurdunuz.",
@@ -151,6 +154,13 @@
         "description_required": "Ürünü kısaca anlatın.",
         "quantity": "Adet geçerli değil.",
         "code_format": "Kod 6 haneli olmalı."
+      },
+      "file": {
+        "empty": "Dosya boş.",
+        "too_large": "Görsel en fazla {{maxMb}} MB olabilir.",
+        "unsupported_type": "Yalnızca JPG, PNG veya WebP görsel yüklenebilir.",
+        "upload_limit": "Çok fazla görsel yüklediniz. Lütfen daha sonra tekrar deneyin.",
+        "not_found": "Görsel bulunamadı."
       }
     },
     "validation": {
@@ -611,7 +621,9 @@
       "recipe": "Tarif / reçete bağlantısı (isteğe bağlı)",
       "summary": "İş bedeli: <strong>{{amount}}</strong>. Ödeme, her işçi için sözleşme imzalandıktan sonra platform komisyonuyla birlikte bloke edilir.",
       "publish": "Yayınla",
-      "save_draft": "Taslak kaydet"
+      "save_draft": "Taslak kaydet",
+      "images": "Ürün görselleri",
+      "images_hint": "Yapılacak işin bitmiş halinin fotoğrafını ekleyin (ön, arka, yakın çekim). Üreticiler işi görerek daha doğru başvurur, demo ve teslimde anlaşmazlık azalır."
     },
     "manage": {
       "meta": "{{status}} · {{price}} / adet · Teslim {{date}}",
@@ -622,7 +634,10 @@
       "progress": "{{assigned}} / {{total}} adet atandı · {{remaining}} adet açık",
       "applications": "Başvurular ve atamalar ({{count}})",
       "empty": "Henüz başvuru yok.",
-      "closed": "Kapanan başvurular ({{count}})"
+      "closed": "Kapanan başvurular ({{count}})",
+      "images_title": "Ürün görselleri",
+      "images_save": "Görselleri kaydet",
+      "images_saved": "Görseller kaydedildi."
     }
   },
   "admin": {
@@ -866,5 +881,21 @@
       "title": "imece",
       "description": "imece"
     }
+  },
+  "images": {
+    "add": "Görsel ekle",
+    "hint": "JPG, PNG veya WebP · en fazla {{max}} görsel · ilk görsel kapak olur. Fotoğraflar yüklenmeden önce küçültülür ve konum bilgisi silinir.",
+    "cover": "Kapak",
+    "make_cover": "Kapak yap",
+    "remove": "Görseli kaldır",
+    "uploading": "Yükleniyor…",
+    "wait": "Görseller yükleniyor…",
+    "unsupported": "Bu dosya açılamadı. JPG, PNG veya WebP bir görsel seçin.",
+    "preview_alt": "{{n}}. görsel",
+    "cover_alt": "{{title}} — örnek ürün görseli",
+    "gallery_alt": "{{title}} — görsel {{n}}",
+    "show": "{{n}}. görseli göster",
+    "count_one": "{{count}} görsel",
+    "count_other": "{{count}} görsel"
   }
 }

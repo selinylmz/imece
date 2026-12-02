@@ -20,6 +20,7 @@ public interface IAppDbContext
     DbSet<Domain.Growth.WaitlistEntry> WaitlistEntries { get; }
     DbSet<Domain.Growth.FirmLead> FirmLeads { get; }
     DbSet<Domain.Growth.LandingVisit> LandingVisits { get; }
+    DbSet<Domain.Files.StoredFile> StoredFiles { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
@@ -83,6 +84,18 @@ public interface ISmsSender
 
     /// <summary>Henüz kullanıcı olmayan bir numaraya (doğrulama kodu).</summary>
     Task SendToPhoneAsync(string phoneNumber, string message, CancellationToken ct);
+}
+
+/// <summary>
+/// Yüklenen dosyaların (ilan görselleri) depolandığı yer için port. Geliştirmede ve tek sunucuda yerel disk;
+/// büyüyünce S3 uyumlu bir nesne depolamaya (MinIO, Cloudflare R2, AWS S3) geçmek için yalnızca adaptör değişir.
+/// Dosyalar yalnızca kimlikle (Guid) adreslenir; kullanıcının verdiği dosya adı hiç kullanılmaz (yol enjeksiyonu olmaz).
+/// </summary>
+public interface IFileStorage
+{
+    Task SaveAsync(Guid id, Stream content, CancellationToken ct);
+    Task<Stream?> OpenReadAsync(Guid id, CancellationToken ct);
+    Task DeleteAsync(Guid id, CancellationToken ct);
 }
 
 /// <summary>

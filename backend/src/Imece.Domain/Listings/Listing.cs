@@ -29,7 +29,8 @@ public sealed class Listing : AggregateRoot
     public string Category { get; private set; } = default!;
     public string? City { get; private set; }
     public string? RecipeUrl { get; private set; }
-    public string? ImageUrl { get; private set; }
+    /// <summary>İlan görselleri (yüklenen dosyaların kimlikleri). İlki kapak görselidir.</summary>
+    public IReadOnlyList<Guid> ImageIds { get; private set; } = [];
     public int TotalQuantity { get; private set; }
     public int AssignedQuantity { get; private set; }
     public decimal UnitPrice { get; private set; }
@@ -47,7 +48,7 @@ public sealed class Listing : AggregateRoot
 
     public static Listing Create(
         Guid firmId, string title, string description, string category, string? city,
-        string? recipeUrl, string? imageUrl, int totalQuantity, decimal unitPrice,
+        string? recipeUrl, IReadOnlyList<Guid> imageIds, int totalQuantity, decimal unitPrice,
         int minPerWorker, int maxPerWorker, DateOnly deadline, string qualityCriteria,
         ShippingPayer shippingPayer, int acceptanceDays, DateOnly today)
     {
@@ -60,6 +61,7 @@ public sealed class Listing : AggregateRoot
         Guard.Against(deadline <= today, "listing.invalid_deadline", "Teslim tarihi ileri bir tarih olmalı.");
         Guard.Against(acceptanceDays is < 1 or > 14, "listing.invalid_acceptance_days",
             "Kabul süresi 1 ile 14 gün arasında olmalı.");
+        EnsureValidImages(imageIds);
 
         return new Listing
         {
@@ -69,7 +71,7 @@ public sealed class Listing : AggregateRoot
             Category = category,
             City = city,
             RecipeUrl = recipeUrl,
-            ImageUrl = imageUrl,
+            ImageIds = imageIds.ToList(),
             TotalQuantity = totalQuantity,
             UnitPrice = unitPrice,
             MinPerWorker = minPerWorker,
@@ -80,6 +82,25 @@ public sealed class Listing : AggregateRoot
             AcceptanceDays = acceptanceDays,
             Status = ListingStatus.Draft
         };
+    }
+
+    public const int MaxImages = 6;
+
+    /// <summary>Görselleri değiştirir (ekleme, çıkarma, sıralama). Sıra korunur; ilki kapak olur.</summary>
+    public void ReplaceImages(IReadOnlyList<Guid> imageIds)
+    {
+        Guard.Against(Status is not (ListingStatus.Draft or ListingStatus.Published or ListingStatus.Full),
+            "listing.invalid_state", "Kapanmış bir ilanın görselleri değiştirilemez.");
+        EnsureValidImages(imageIds);
+        ImageIds = imageIds.ToList();
+    }
+
+    private static void EnsureValidImages(IReadOnlyList<Guid> imageIds)
+    {
+        Guard.Against(imageIds.Count > MaxImages, "listing.too_many_images",
+            $"Bir ilana en fazla {MaxImages} görsel eklenebilir.", new { max = MaxImages });
+        Guard.Against(imageIds.Distinct().Count() != imageIds.Count, "listing.duplicate_image",
+            "Aynı görsel birden fazla kez eklenemez.");
     }
 
     public void Publish()

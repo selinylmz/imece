@@ -4,7 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import { ListingGallery } from '../components/ListingImages';
 import { ErrorBox, Field, Stars } from '../components/ui';
+import { imageUrl } from '../images';
+import { siteUrl } from '../seo';
 import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
 import { useSeo } from '../seo';
@@ -37,6 +40,7 @@ export default function ListingDetailPage() {
             jobLocationType: 'TELECOMMUTE',
             applicantLocationRequirements: { '@type': 'Country', name: 'Türkiye' },
             hiringOrganization: { '@type': 'Organization', name: d.firmName },
+            ...(d.imageIds.length ? { image: d.imageIds.map((i) => siteUrl + imageUrl(i)) } : {}),
             directApply: true,
           }
         : null,
@@ -69,6 +73,7 @@ export default function ListingDetailPage() {
   return (
     <div className="detail">
       <section className="card">
+        <ListingGallery imageIds={l.imageIds} title={l.title} />
         <span className="tag">{t(`category.${l.category}`, { defaultValue: l.category })}</span>
         <h1>{l.title}</h1>
         <p className="muted">

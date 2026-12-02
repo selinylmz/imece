@@ -46,6 +46,17 @@ public sealed class ListingsController(ISender mediator) : ControllerBase
         return NoContent();
     }
 
+    public sealed record UpdateImagesRequest(IReadOnlyList<Guid> ImageIds);
+
+    /// <summary>İlanın görsellerini istenen sırayla değiştirir (ilki kapak).</summary>
+    [Authorize(Roles = "Firm")]
+    [HttpPut("{id:guid}/images")]
+    public async Task<IActionResult> UpdateImages(Guid id, UpdateImagesRequest request, CancellationToken ct)
+    {
+        await mediator.Send(new UpdateListingImagesCommand(id, request.ImageIds ?? []), ct);
+        return NoContent();
+    }
+
     [Authorize(Roles = "Firm")]
     [HttpGet("{id:guid}/assignments")]
     public Task<IReadOnlyList<AssignmentDto>> Assignments(Guid id, CancellationToken ct) =>

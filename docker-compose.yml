@@ -41,6 +41,10 @@ services:
       Launch__PreLaunchMode: ${PRELAUNCH:-true}
       # Sitenin herkese açık adresi (sitemap.xml bağlantıları). Yayında: SITE_URL=https://alanadin.com
       Site__BaseUrl: ${SITE_URL:-http://localhost:3000}
+      # İlan görselleri bu klasöre yazılır; volume sayesinde konteyner yeniden kurulunca silinmez.
+      FileStorage__RootPath: /data/uploads
+    volumes:
+      - uploads:/data/uploads
     ports:
       - "5080:8080"
     depends_on:
@@ -80,3 +84,4 @@ services:
 
 volumes:
   pgdata:
+  uploads: # ilan görselleri — yedeklemede veritabanıyla birlikte alınmalı

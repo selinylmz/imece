@@ -12,7 +12,7 @@ public class AssignmentTests
 
     private static Listing PublishedListing(int total = 1000, int min = 50, int max = 200)
     {
-        var listing = Listing.Create(FirmId, "Bebek patiği", "Açıklama", "Örgü", "İstanbul", null, null,
+        var listing = Listing.Create(FirmId, "Bebek patiği", "Açıklama", "Örgü", "İstanbul", null, [],
             total, 18m, min, max, Today.AddDays(30), "Demo ile aynı", ShippingPayer.Firm, 5, Today);
         listing.Publish();
         return listing;

@@ -38,15 +38,15 @@ public sealed class DbSeeder(AppDbContext db, IPasswordHasher hasher, ISensitive
         var listings = new[]
         {
             Listing.Create(firm.Id, "Örgü bebek patiği", "Akrilik bebek ipliği ile 0-6 ay bebek patiği. İplik ve tarif firma tarafından gönderilir.",
-                "Örgü", "İstanbul", null, null, 1000, 18m, 50, 200, today.AddDays(30),
+                "Örgü", "İstanbul", null, [], 1000, 18m, 50, 200, today.AddDays(30),
                 "Onaylanan demo ile aynı ölçü ve renk. İlmek atlaması olmamalı, kusur oranı en fazla %3.",
                 ShippingPayer.Firm, 5, today),
             Listing.Create(firm.Id, "El yapımı sabun paketleme", "Hazır sabunların kraft kağıda sarılması, etiket yapıştırılması ve rafya bağlanması.",
-                "Paketleme", null, null, null, 5000, 1.5m, 500, 2000, today.AddDays(20),
+                "Paketleme", null, null, [], 5000, 1.5m, 500, 2000, today.AddDays(20),
                 "Etiket ortalı ve düz olmalı, kağıtta yırtık olmamalı.",
                 ShippingPayer.Firm, 3, today),
             Listing.Create(firm.Id, "Nikah şekeri hazırlama", "Tül keselere 5'er badem şekeri konması, kurdele ve isim kartı bağlanması.",
-                "Organizasyon", "İstanbul", null, null, 800, 4m, 100, 400, today.AddDays(14),
+                "Organizasyon", "İstanbul", null, [], 800, 4m, 100, 400, today.AddDays(14),
                 "Her kesede 5 şeker, kurdele fiyonklu, kartlar düz.",
                 ShippingPayer.Worker, 3, today)
         };

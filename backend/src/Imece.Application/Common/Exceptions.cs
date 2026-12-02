@@ -24,6 +24,10 @@ public sealed class UnauthorizedException(string message, string code = "unautho
 public sealed class ForbiddenException(string message = "Bu işlem için yetkiniz yok.", string code = "forbidden", object? args = null)
     : AppException(message, code, args);
 
+/// <summary>İstek geçersiz (örn. desteklenmeyen dosya türü, çok büyük dosya). HTTP 400.</summary>
+public sealed class BadRequestException(string message, string code, object? args = null)
+    : AppException(message, code, args);
+
 public sealed class ConflictException(string message, string code = "conflict", object? args = null)
     : AppException(message, code, args);
 

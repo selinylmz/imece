@@ -68,6 +68,7 @@ internal sealed class GlobalExceptionHandler(IProblemDetailsService problemDetai
             TooManyRequestsException e => (StatusCodes.Status429TooManyRequests, e.Message, e.Code, e.Args),
             ForbiddenException e => (StatusCodes.Status403Forbidden, e.Message, e.Code, e.Args),
             ConflictException e => (StatusCodes.Status409Conflict, e.Message, e.Code, e.Args),
+            BadRequestException e => (StatusCodes.Status400BadRequest, e.Message, e.Code, e.Args),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict,
                 "Kayıt siz işlem yaparken değişti. Lütfen sayfayı yenileyip tekrar deneyin.", "concurrency",
                 (IReadOnlyDictionary<string, object?>?)null),
