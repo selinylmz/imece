@@ -18,8 +18,10 @@ export type Language = (typeof languages)[number]['code'];
 const STORAGE_KEY = 'imece.lang';
 export const defaultLanguage: Language = 'tr';
 
-/** Öncelik: kullanıcının daha önce seçtiği dil → tarayıcı dili → Türkçe. */
+/** Öncelik: adresteki ?lang= (arama motorları ve paylaşılan linkler için) → daha önce seçilen dil → tarayıcı dili → Türkçe. */
 function initialLanguage(): Language {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if (fromUrl === 'tr' || fromUrl === 'en') return fromUrl;
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved === 'tr' || saved === 'en') return saved;
   return navigator.language?.toLowerCase().startsWith('tr') ? 'tr' : navigator.language ? 'en' : defaultLanguage;

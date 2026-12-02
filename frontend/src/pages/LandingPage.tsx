@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { listingApi } from '../api/endpoints';
 import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
+import { organizationLd, useSeo, websiteLd } from '../seo';
 import './landing.css';
 
 type Audience = 'worker' | 'firm';
@@ -23,7 +24,7 @@ const categories = [
 ];
 
 export default function LandingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [audience, setAudience] = useState<Audience>('worker');
   const listings = useQuery({ queryKey: ['landing-listings'], queryFn: () => listingApi.search({}) });
   const { preLaunch } = usePlatform();
@@ -34,6 +35,21 @@ export default function LandingPage() {
   const steps = t(`landing.how.${audience}`, { returnObjects: true }) as Step[];
   const comparison = t('landing.compare.rows', { returnObjects: true }) as CompareRow[];
   const faqs = t('landing.faq.items', { returnObjects: true }) as Faq[];
+
+  useSeo({
+    page: 'home',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationLd(),
+        websiteLd(i18n.language),
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        },
+      ],
+    },
+  });
 
   return (
     <div className="landing">

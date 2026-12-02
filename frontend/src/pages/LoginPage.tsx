@@ -5,6 +5,7 @@ import { authApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { formatPhone, PasswordInput, PhoneInput } from '../components/auth/AuthInputs';
 import { ErrorBox, Field } from '../components/ui';
+import { useSeo } from '../seo';
 
 const demoAccounts = [
   { labelKey: 'auth.login.demo_firm', phone: '5000000001', password: 'Firma123!' },
@@ -15,6 +16,7 @@ const demoAccounts = [
 
 export default function LoginPage() {
   const { t } = useTranslation();
+  useSeo({ page: 'login', noindex: true });
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

@@ -129,6 +129,16 @@ frontend/                    React SPA, nginx ile servis edilir
 docs/                        İş analizi bağlantısı
 ```
 
+## SEO
+
+- Her herkese açık sayfanın başlığı, açıklaması ve paylaşım önizlemesi dil dosyalarında (`seo.*`).
+- `npm run build` sonunda `scripts/seo-build.mjs`, her sayfa için ayrı bir HTML üretir. Böylece JavaScript
+  çalıştırmayan WhatsApp/Facebook önizleme botları da doğru başlığı ve görseli görür. `robots.txt` de burada üretilir.
+- `sitemap.xml` API'den gelir: sabit sayfalar + yayındaki ilanlar, TR/EN `hreflang` bağlantılarıyla.
+- Ön kayıt modunda örnek ilan detay sayfaları `noindex`'tir ve site haritasına girmez (sahte içerik indekslenmez).
+- Yapılandırılmış veri: ana sayfada Organization + WebSite + FAQPage, canlı ilanlarda JobPosting.
+- **Yayına alırken** sitenin adresini ver: `SITE_URL=https://alanadin.com docker compose up -d --build`
+
 ## Bilinen sınırlar ve sonraki adımlar
 
 - Ödeme (`FakeEscrowPaymentGateway`) ve SMS (`LoggingSmsSender`) sahte adaptörlerdir. iyzico/PayTR pazaryeri

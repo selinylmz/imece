@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Role } from './api/types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './auth/AuthContext';
+import { useSeo } from './seo';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -21,6 +22,7 @@ import FirmLeadPage from './pages/FirmLeadPage';
 
 function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { t } = useTranslation();
+  useSeo({ page: 'private', noindex: true });
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <p className="muted">{t('common.loading')}</p>;

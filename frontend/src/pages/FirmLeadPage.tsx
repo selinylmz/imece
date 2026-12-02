@@ -7,6 +7,7 @@ import { ErrorBox, Field } from '../components/ui';
 import { formatMoney } from '../format';
 import { usePlatform } from '../platform';
 import { getAttribution } from '../tracking';
+import { useSeo } from '../seo';
 
 /**
  * Firma talep formu ("işini anlat, sana üretici bulalım").
@@ -14,6 +15,7 @@ import { getAttribution } from '../tracking';
  */
 export default function FirmLeadPage() {
   const { t } = useTranslation();
+  useSeo({ page: 'firm_lead' });
   const { categories } = usePlatform();
   const [form, setForm] = useState({
     companyName: '',

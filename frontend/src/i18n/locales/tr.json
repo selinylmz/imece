@@ -818,5 +818,53 @@
         }
       ]
     }
+  },
+  "seo": {
+    "site_name": "imece",
+    "title_suffix": " | imece",
+    "home": {
+      "title": "imece — Evde iş imkanı: örgü, paketleme, el işi | Ödeme güvenceli",
+      "description": "Evde iş imkanı arayanlar için örgü, paketleme, nikah şekeri ve el işi gibi parça başı işler. Ödeme işten önce güvenceye alınır, her iş sözleşmeyle yapılır. Ücretsiz ön kayıt."
+    },
+    "listings": {
+      "title": "Evde iş ilanları: örgü, paketleme, el işi",
+      "description": "Evden yapabileceğin parça başı işler: örgü, paketleme, nikah şekeri, tekstil, montaj ve el sanatları. Birim ücretler, teslim tarihleri ve kalite kriterleri açıkça yazılı."
+    },
+    "listing_detail": {
+      "title": "{{title}} — evde iş ilanı",
+      "description": "{{title}}: adet başı {{price}}, teslim {{date}}. Evden yapılabilen parça başı iş; ödeme işten önce güvenceye alınır."
+    },
+    "waitlist": {
+      "title": "Evde iş imkanı için ön kayıt ol",
+      "description": "Bölgende evden yapabileceğin bir iş açıldığında ilk sen haber al. Ön kayıt ücretsizdir ve seni hiçbir şeye bağlamaz."
+    },
+    "firm_lead": {
+      "title": "Firmalar için: fason işinize evden üretici bulun",
+      "description": "Siparişiniz kapasitenizi mi aştı? Ürününüzü ve adedi yazın; demo, sözleşme, kalite kontrol ve ödeme güvencesiyle işinizi doğrulanmış evden üreticilere dağıtalım."
+    },
+    "kvkk": {
+      "title": "KVKK aydınlatma metni",
+      "description": "imece platformunda kişisel verilerin hangi amaçlarla işlendiği, kimlerle paylaşıldığı ve haklarınız."
+    },
+    "terms": {
+      "title": "Platform kullanım sözleşmesi",
+      "description": "imece platformunun kullanım koşulları, platformun aracı rolü ve üreticilerin bağımsız çalışma esasları."
+    },
+    "login": {
+      "title": "Giriş yap",
+      "description": "imece hesabına giriş yap."
+    },
+    "register": {
+      "title": "Kayıt ol",
+      "description": "imece hesabı oluştur."
+    },
+    "forgot": {
+      "title": "Şifremi unuttum",
+      "description": "imece şifreni SMS doğrulamasıyla sıfırla."
+    },
+    "private": {
+      "title": "imece",
+      "description": "imece"
+    }
   }
 }

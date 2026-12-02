@@ -7,6 +7,7 @@ import { isStrongPassword, PasswordChecklist, PasswordInput } from '../component
 import PhoneVerificationStep, { type VerifiedPhone } from '../components/auth/PhoneVerificationStep';
 import { ErrorBox, Field } from '../components/ui';
 import { usePlatform } from '../platform';
+import { useSeo } from '../seo';
 
 type Kind = 'worker' | 'firm';
 
@@ -18,6 +19,7 @@ type Kind = 'worker' | 'firm';
  */
 export default function RegisterPage() {
   const { t } = useTranslation();
+  useSeo({ page: 'register', noindex: true });
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   // Landing'deki "İş vermek istiyorum" butonu /kayit?tur=firma ile gelir.

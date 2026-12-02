@@ -5,10 +5,12 @@ import { authApi } from '../api/endpoints';
 import { isStrongPassword, PasswordChecklist, PasswordInput } from '../components/auth/AuthInputs';
 import PhoneVerificationStep, { type VerifiedPhone } from '../components/auth/PhoneVerificationStep';
 import { ErrorBox, Field } from '../components/ui';
+import { useSeo } from '../seo';
 
 /** Şifremi unuttum: telefonu SMS ile doğrula → yeni şifre belirle. Tüm açık oturumlar kapatılır. */
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
+  useSeo({ page: 'forgot', noindex: true });
   const navigate = useNavigate();
   const [verified, setVerified] = useState<VerifiedPhone | null>(null);
   const [password, setPassword] = useState('');

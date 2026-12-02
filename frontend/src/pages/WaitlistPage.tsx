@@ -7,6 +7,7 @@ import PhoneVerificationStep from '../components/auth/PhoneVerificationStep';
 import { ErrorBox, Field } from '../components/ui';
 import { usePlatform } from '../platform';
 import { getAttribution } from '../tracking';
+import { useSeo } from '../seo';
 
 // Değerler sunucuya giden saat sayısıdır; ekrandaki etiketler dil dosyasında (waitlist.hours_options.*).
 const hourOptions = [5, 10, 20, 35];
@@ -17,6 +18,7 @@ const hourOptions = [5, 10, 20, 35];
  */
 export default function WaitlistPage() {
   const { t } = useTranslation();
+  useSeo({ page: 'waitlist' });
   const { categories, smsEnabled } = usePlatform();
   const [params] = useSearchParams();
   const preselected = params.get('kategori');

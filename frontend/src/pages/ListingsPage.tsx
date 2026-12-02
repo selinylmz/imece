@@ -6,12 +6,14 @@ import { listingApi } from '../api/endpoints';
 import { ErrorBox, Stars } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
+import { useSeo } from '../seo';
 
 export default function ListingsPage() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const { preLaunch, categories } = usePlatform();
+  useSeo({ page: 'listings' });
 
   const listings = useQuery({
     queryKey: ['listings', search, category],

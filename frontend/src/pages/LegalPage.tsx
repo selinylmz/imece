@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useSeo } from '../seo';
 
 /**
  * Yasal metinler (dil dosyasında: legal.kvkk, legal.terms). Sürüm kodları backend'deki ConsentVersions ile aynıdır;
@@ -11,6 +12,7 @@ type Section = { heading: string; body: string };
 
 export default function LegalPage({ doc }: { doc: keyof typeof versions }) {
   const { t } = useTranslation();
+  useSeo({ page: doc });
   const sections = t(`legal.${doc}.sections`, { returnObjects: true }) as Section[];
 
   return (

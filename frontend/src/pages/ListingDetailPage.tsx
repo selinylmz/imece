@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ErrorBox, Field, Stars } from '../components/ui';
 import { formatDate, formatMoney } from '../format';
 import { usePlatform } from '../platform';
+import { useSeo } from '../seo';
 
 export default function ListingDetailPage() {
   const { t } = useTranslation();
@@ -15,6 +16,31 @@ export default function ListingDetailPage() {
   const navigate = useNavigate();
   const listing = useQuery({ queryKey: ['listing', id], queryFn: () => listingApi.get(id!) });
   const { preLaunch } = usePlatform();
+
+  const d = listing.data;
+  useSeo({
+    page: 'listing_detail',
+    values: d ? { title: d.title, price: formatMoney(d.unitPrice), date: formatDate(d.deadline) } : { title: '', price: '', date: '' },
+    // Ön kayıt döneminde ilanlar örnektir: arama motoruna gerçek iş ilanı gibi sunulmaz (Google bunu yanıltıcı sayar).
+    noindex: preLaunch || !d,
+    // Gerçek ilanlar Google'ın iş ilanı sonuçlarında çıkabilsin diye JobPosting işaretlemesi (yalnızca canlı modda).
+    jsonLd:
+      d && !preLaunch
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'JobPosting',
+            title: d.title,
+            description: `${d.description}\n\n${d.qualityCriteria}`,
+            datePosted: d.createdAt,
+            validThrough: d.deadline,
+            employmentType: 'CONTRACTOR',
+            jobLocationType: 'TELECOMMUTE',
+            applicantLocationRequirements: { '@type': 'Country', name: 'Türkiye' },
+            hiringOrganization: { '@type': 'Organization', name: d.firmName },
+            directApply: true,
+          }
+        : null,
+  });
 
   const [quantity, setQuantity] = useState(0);
   const [note, setNote] = useState('');

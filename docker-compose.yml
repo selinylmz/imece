@@ -39,6 +39,8 @@ services:
       # true: ön kayıt modu (ilanlar "örnek", başvuru ve üyelik kapalı). Tam akışı denemek için:
       #   PowerShell: $env:PRELAUNCH='false'; docker compose up -d api
       Launch__PreLaunchMode: ${PRELAUNCH:-true}
+      # Sitenin herkese açık adresi (sitemap.xml bağlantıları). Yayında: SITE_URL=https://alanadin.com
+      Site__BaseUrl: ${SITE_URL:-http://localhost:3000}
     ports:
       - "5080:8080"
     depends_on:
@@ -65,7 +67,11 @@ services:
         condition: service_healthy
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # canonical, paylaşım önizlemesi ve robots.txt bu adresle üretilir
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
     ports:
       - "3000:80"
     depends_on:

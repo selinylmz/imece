@@ -22,6 +22,7 @@ builder.Services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IRequestInfo, HttpRequestInfo>();
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.Section));
 
 // nginx arkasındayız: gerçek istemci IP'si ve protokol (http/https) X-Forwarded-* başlıklarından okunur.
 builder.Services.Configure<ForwardedHeadersOptions>(o =>

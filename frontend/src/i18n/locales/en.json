@@ -818,5 +818,53 @@
         }
       ]
     }
+  },
+  "seo": {
+    "site_name": "imece",
+    "title_suffix": " | imece",
+    "home": {
+      "title": "imece — Work from home: knitting, packaging, handicraft | Secure payment",
+      "description": "Piecework for people looking to work from home: knitting, packaging, wedding favors and handicraft. Payment is secured before work starts, and every job comes with a contract. Free waitlist."
+    },
+    "listings": {
+      "title": "Work-from-home jobs: knitting, packaging, handicraft",
+      "description": "Piecework you can do from home: knitting, packaging, wedding favors, textile, assembly and handicraft. Unit pay, deadlines and quality criteria are clearly stated."
+    },
+    "listing_detail": {
+      "title": "{{title}} — work-from-home job",
+      "description": "{{title}}: {{price}} per piece, due {{date}}. Piecework you can do from home; payment is secured before work starts."
+    },
+    "waitlist": {
+      "title": "Join the waitlist for work-from-home jobs",
+      "description": "Be the first to know when a job you can do from home opens near you. Joining is free and commits you to nothing."
+    },
+    "firm_lead": {
+      "title": "For businesses: find home-based makers for your contract work",
+      "description": "Has an order exceeded your capacity? Describe the product and quantity; we distribute your work to verified home-based makers with samples, contracts, quality control and secured payment."
+    },
+    "kvkk": {
+      "title": "KVKK privacy notice",
+      "description": "How personal data is processed on the imece platform, who it is shared with, and your rights."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "imece's terms of use, the platform's role as an intermediary and the principle of independent work for makers."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your imece account."
+    },
+    "register": {
+      "title": "Sign up",
+      "description": "Create an imece account."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "description": "Reset your imece password with SMS verification."
+    },
+    "private": {
+      "title": "imece",
+      "description": "imece"
+    }
   }
 }
